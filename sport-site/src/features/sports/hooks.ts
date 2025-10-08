@@ -5,7 +5,7 @@ import type { Sport, League, Team } from "./api"; // ✅ lägg till type-import
 
 // 1️⃣ Växla mellan mock och live (från .env)
 const USE_MOCK =
-  (import.meta.env?.VITE_USE_MOCK ?? "true").toString() === "true";
+  (import.meta.env?.VITE_USE_MOCK ?? "false") === "true";
 
 // 2️⃣ Mock-data
 const MOCK = {
@@ -58,6 +58,7 @@ function pickList<T>(res: unknown, field: string): T[] {
  * useSports()
  */
 export function useSports() {
+  console.log("USE_MOCK =", USE_MOCK);
   const [data, setData] = useState<Sport[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [err, setErr] = useState<Error | null>(null);
