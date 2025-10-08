@@ -38,7 +38,7 @@ export default function SportsPage() {
   // === Lokala statevariabler ===
   // Här sparas ID:t för den valda sporten och den valda ligan.
   // När användaren väljer något i menyerna uppdateras dessa.
-  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(null);
+  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
 
   // === Hooks för att hämta data ===

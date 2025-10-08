@@ -1,32 +1,38 @@
-const BASE = "/api"; // proxas i dev
+const BASE = "/api";
+//nyckel som inte visas till chatGPT hehe
 const API_KEY = "26192887ec48f76ab54167238ae16688";
 
 /**
- * Typad fetch-funktion som hanterar JSON-svar och fel.
+ *  Typad fetch-funktion som hanterar JSON-svar och fel.
  * @param path - API-endpoint, t.ex. "/sports"
  * @param init - Valfria fetch-inställningar (headers, method, body, etc.)
- * @returns Promise<T> - Typad data från servern
+ * @returns Promise<T> - Typad data från servern (eller null)
  */
 export async function api<T = unknown>(
-  path: string,
-  init: RequestInit = {}
+  path: string,                    // URL-sökväg till API:t (utan bas-URL)
+  init: RequestInit = {}           // Eventuella extra inställningar till fetch (t.ex. POST-body)
 ): Promise<T | null> {
+  
+  //  Om path redan innehåller "?" (dvs queryparams), använd "&", annars "?"
   const sep = path.includes("?") ? "&" : "?";
+
+  //  Gör själva nätverksanropet med fetch()
   const res = await fetch(`${BASE}${path}${sep}apikey=${API_KEY}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
+    headers: { "Content-Type": "application/json" }, // Skickar JSON-header
+    ...init,                                         // Lägg till ev. extra inställningar
   });
 
-  // 🔍 Kontrollera content-type
+  //  Hämta Content-Type från svaret (t.ex. "application/json")
   const ct = res.headers.get("content-type") || "";
 
-  // ⚠️ Hantera HTTP-fel
+  //  Om servern svarar med ett fel (t.ex. 404, 500), kasta ett fel
   if (!res.ok) {
-    const text = await res.text();
+    const text = await res.text(); // Läs texten i svaret (kan vara felmeddelande)
     throw new Error(`${res.status} ${res.statusText}: ${text.slice(0, 120)}`);
+    //  Skapar ett Error-objekt med status och första delen av texten för enklare debug
   }
 
-  // ⚠️ Kontrollera att svaret är JSON
+  //  Om svaret inte är JSON — kasta ett fel (förväntar oss JSON)
   if (!ct.includes("application/json")) {
     const text = await res.text();
     throw new Error(
@@ -34,6 +40,7 @@ export async function api<T = unknown>(
     );
   }
 
-  // 🧠 Returnera null om status är 204 (No Content)
+  //  Om servern svarar med status 204 (No Content) → returnera null
+  // Annars → tolka och returnera JSON-innehållet
   return res.status === 204 ? null : res.json();
 }
