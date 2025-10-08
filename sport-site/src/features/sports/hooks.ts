@@ -1,19 +1,30 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
-import type { Sport, League, Team } from "./api"; // ✅ lägg till type-import
+import type { Sport, League, Team } from "./api"; 
+// ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
+// Det gör koden tydligare och minskar bundlestorlek.
 
-
-// 1️⃣ Växla mellan mock och live (från .env)
+// =====================================================
+// ⚙️ 1️⃣ Växla mellan mock och live (baserat på .env-inställning)
+// =====================================================
 const USE_MOCK =
   (import.meta.env?.VITE_USE_MOCK ?? "false") === "true";
+// Vi läser miljövariabeln VITE_USE_MOCK (från .env).
+// Om den är "true" används mockdata (lokal testdata).
+// Annars används riktiga API-anrop via SportsApi.
 
-// 2️⃣ Mock-data
+// =====================================================
+// 🧩 2️⃣ Mock-data — används när USE_MOCK är true
+// =====================================================
 const MOCK = {
+  // Lista med sporter
   sports: [
     { id: 10, name: "Fotboll" },
     { id: 2, name: "Ishockey" },
     { id: 4, name: "Innebandy" },
   ] as Sport[],
+
+  // Ligorna per sport
   leaguesBySport: {
     10: [
       { id: 124439, name: "Allsvenskan" },
@@ -25,6 +36,8 @@ const MOCK = {
     ],
     4: [{ id: 121413, name: "Superligan" }],
   } as Record<string | number, League[]>,
+
+  // Lagen per liga
   teamsByLeague: {
     124439: [
       { id: 9367, name: "AIK" },
@@ -42,61 +55,67 @@ const MOCK = {
   } as Record<string | number, Team[]>,
 };
 
-// Hjälpfunktion: liten delay
+// Hjälpfunktion: liten artificiell delay
+// Används för att simulera laddning när vi använder mock-data.
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Hjälpfunktion: plocka alltid ut en array ur ett API-svar
+// Hjälpfunktion: försöker alltid plocka ut en array ur ett API-svar.
+// Vissa API:er returnerar t.ex. { sports: [...] } medan andra bara returnerar [...].
 function pickList<T>(res: unknown, field: string): T[] {
-  if (Array.isArray(res)) return res;
+  if (Array.isArray(res)) return res; // Om det redan är en array — returnera direkt.
   if (res && typeof res === "object" && Array.isArray((res as any)[field])) {
+    // Om det är ett objekt med ett fält som innehåller en array (t.ex. res.sports)
     return (res as any)[field];
   }
-  return [];
+  return []; // Annars returnera tom lista (fail safe).
 }
 
-/**
- * useSports()
- */
+// =====================================================
+// 🏀 useSports() — Hook för att hämta alla sporter
+// =====================================================
 export function useSports() {
-  console.log("USE_MOCK =", USE_MOCK);
+  // React-state för data, laddning och felhantering
   const [data, setData] = useState<Sport[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [err, setErr] = useState<Error | null>(null);
 
   useEffect(() => {
-    let live = true;
+    let live = true; // Används för att undvika state-uppdatering efter unmount.
 
     (async () => {
       try {
-        setLoading(true);
+        setLoading(true); // Starta laddning
 
         if (USE_MOCK) {
-          await delay(150);
+          // Mockläge – använd lokala data
+          await delay(150); // Liten fördröjning för realistisk känsla
           if (!live) return;
           setData(MOCK.sports);
         } else {
-          const res = await SportsApi.sports(); // kan vara {sports:[...]} eller [...]
+          // Live-läge – hämta riktiga data från API
+          const res = await SportsApi.sports(); // Kan returnera {sports:[...]} eller bara [...]
           if (!live) return;
           setData(pickList<Sport>(res, "sports"));
         }
       } catch (e) {
-        if (live) setErr(e as Error);
+        if (live) setErr(e as Error); // Spara eventuellt fel
       } finally {
-        if (live) setLoading(false);
+        if (live) setLoading(false); // Sluta ladda
       }
     })();
 
+    // Cleanup-funktion — körs om komponenten avmonteras
     return () => {
       live = false;
     };
-  }, []);
+  }, []); // Körs en gång vid mount
 
-  return { data, loading, err };
+  return { data, loading, err }; // Returnerar hookens state till komponenten
 }
 
-/**
- * useLeagues()
- */
+// =====================================================
+// 🏆 useLeagues() — Hook för att hämta ligor per sport
+// =====================================================
 export function useLeagues(sportId: string | number | null) {
   const [data, setData] = useState<League[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -106,6 +125,7 @@ export function useLeagues(sportId: string | number | null) {
     let live = true;
 
     if (!sportId) {
+      // Om ingen sport är vald, töm datan
       setData([]);
       setErr(null);
       setLoading(false);
@@ -118,7 +138,7 @@ export function useLeagues(sportId: string | number | null) {
         const res = await SportsApi.leaguesBySport(sportId);
         if (!live) return;
 
-        // vissa API:n returnerar { leagues: [...] }
+        // Vissa API:er returnerar { leagues: [...] }, så vi anpassar oss.
         const leagues =
           (res as any).leagues?.map((l: any) => ({
             id: l.id,
@@ -126,7 +146,7 @@ export function useLeagues(sportId: string | number | null) {
             season: l.season?.name ?? null,
           })) ?? res;
 
-        setData(leagues);
+        setData(leagues); // Spara listan med ligor
       } catch (e) {
         if (live) setErr(e as Error);
       } finally {
@@ -137,14 +157,14 @@ export function useLeagues(sportId: string | number | null) {
     return () => {
       live = false;
     };
-  }, [sportId]);
+  }, [sportId]); // Körs när sportId ändras
 
   return { data, loading, err };
 }
 
-/**
- * useTeams()
- */
+// =====================================================
+// 🏒 useTeams() — Hook för att hämta lag per liga
+// =====================================================
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -154,6 +174,7 @@ export function useTeams(leagueId: string | number | null) {
     let live = true;
 
     if (!leagueId) {
+      // Om ingen liga är vald – töm datan
       setData([]);
       setErr(null);
       setLoading(false);
@@ -165,11 +186,14 @@ export function useTeams(leagueId: string | number | null) {
         setLoading(true);
 
         if (USE_MOCK) {
+          // Använd mockdata för lagen
           await delay(150);
           if (!live) return;
           setData(MOCK.teamsByLeague[leagueId] ?? []);
         } else {
-          const res = await SportsApi.teamsByLeague(leagueId); // { metadata, teams: [...] }
+          // Hämta riktiga lag från API
+          const res = await SportsApi.teamsByLeague(leagueId); 
+          // Kan returnera { teams: [...] } eller bara en lista
           if (!live) return;
           setData(pickList<Team>(res, "teams"));
         }
@@ -183,7 +207,7 @@ export function useTeams(leagueId: string | number | null) {
     return () => {
       live = false;
     };
-  }, [leagueId]);
+  }, [leagueId]); // Körs varje gång vald liga ändras
 
   return { data, loading, err };
 }
