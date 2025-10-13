@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLeagues, useSports, useTeams } from "../hooks";
 import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
-import LeagueList from "../components/LeaugeList";
+import LeagueList from "../components/LeagueList";
 import TeamList from "../components/TeamList";
 
 // === Typdefinitioner ===
@@ -86,7 +86,8 @@ export default function SportsPage() {
           items={teams.data ?? []}                // Listan med lag (tom lista om null)
           loading={teams.loading}                 // True medan lagen laddas
           error={teams.err}                       // Eventuellt fel vid hämtning
-          disabled={!selectedLeagueId}            // Inaktiv tills en liga är vald
+          disabled={!selectedLeagueId}
+          leagueId={selectedLeagueId ?? undefined}            // Inaktiv tills en liga är vald
         />
       </main>
     </>

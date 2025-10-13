@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./ListPanel.module.css";
+import { useNavigate } from "react-router-dom";
 
 export type Team = {
   id: string | number;
@@ -12,6 +13,7 @@ type TeamListProps = {
   loading?: boolean;
   error?: Error | null;
   disabled?: boolean;
+  leagueId?: string | number; // 👈 nytt
 };
 
 export default function TeamList({
@@ -19,7 +21,10 @@ export default function TeamList({
   loading = false,
   error = null,
   disabled = false,
+  leagueId
 }: TeamListProps) {
+  const navigate = useNavigate();
+
   return (
     <section className={styles.panel}>
       <h3>Tabell</h3>
@@ -32,7 +37,11 @@ export default function TeamList({
         <ul className={styles.list}>
           {items.map((t) => (
             <li key={t.id}>
-              <button type="button">
+              <button type="button"
+                className={styles.row}
+                onClick={() => navigate(`/teams/${t.id}`, { state: { teamName: t.name, leagueId },
+                 })}
+              >
                 <span className={styles.name}>
                   #{t.position} — {t.name} {/* Visa position */}
                 </span>
