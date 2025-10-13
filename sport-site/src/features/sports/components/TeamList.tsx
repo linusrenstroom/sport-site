@@ -1,10 +1,10 @@
-import React from "react";
-import styles from "./ListPanel.module.css";
+import React, { useState } from "react";
 
 export type Team = {
   id: string | number;
   name: string;
-  position?: number; // Lägg till position
+  position?: number;
+  logos?: { small?: string };
 };
 
 type TeamListProps = {
@@ -20,28 +20,50 @@ export default function TeamList({
   error = null,
   disabled = false,
 }: TeamListProps) {
-  return (
-    <section className={styles.panel}>
-      <h3>Tabell</h3>
+  // ⬇️ Bilden som ska visas i sektionens bakgrund
+  const [bgUrl, setBgUrl] = useState<string | null>(null);
 
-      {disabled && <p style={{ opacity: 0.7 }}>Välj en liga.</p>}
-      {!disabled && loading && <p>Laddar tabell…</p>}
-      {!disabled && error && <p style={{ color: "crimson" }}>Fel: {error.message}</p>}
+  return (
+    <section className="relative overflow-hidden p-4 border border-gray-200 rounded-lg bg-white">
+      {/* 🔹 Bakgrundsbild för hela blocket */}
+      {bgUrl && (
+        <img
+          src={bgUrl}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none
+                     absolute inset-0 w-full h-full object-contain
+                     opacity-20 transition-opacity duration-300"
+        />
+      )}
+
+      <h3 className="relative z-10 text-lg font-semibold mb-3">Tabell</h3>
+
+      {disabled && <p className="relative z-10 opacity-70">Välj en liga.</p>}
+      {!disabled && loading && <p className="relative z-10">Laddar tabell…</p>}
+      {!disabled && error && (
+        <p className="relative z-10 text-red-600">Fel: {error.message}</p>
+      )}
 
       {!disabled && !loading && !error && (
-        <ul className={styles.list}>
+        <ul className="relative z-10 flex flex-col gap-2">
           {items.map((t) => (
-            <li key={t.id}>
-              <button type="button">
-                <span className={styles.name}>
-                  #{t.position} — {t.name} {/* Visa position */}
+            <li
+              key={t.id}
+              className="h-14 flex items-center rounded-md border border-gray-100 cursor-pointer bg-transparent"
+              onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
+              onMouseLeave={() => setBgUrl(null)}
+            >
+              <div className="w-full px-4 py-2">
+                <span className="font-medium text-gray-800">
+                  #{t.position} — {t.name}
                 </span>
-              </button>
+              </div>
             </li>
           ))}
 
           {!items.length && (
-            <li>
+            <li className="relative z-10">
               <em>Ingen tabell hittades.</em>
             </li>
           )}

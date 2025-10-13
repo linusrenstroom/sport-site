@@ -46,6 +46,7 @@ export const SportsApi = {
           id: item.team.id,
           name: item.team.name,
           position: item.position,
+          logos: item.team.logos,
         })) ?? []
       );
     }),
