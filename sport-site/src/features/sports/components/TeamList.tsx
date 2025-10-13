@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import React from "react";
-import styles from "./ListPanel.module.css";
 import { useNavigate } from "react-router-dom";
 
 export type Team = {
@@ -23,11 +21,10 @@ export default function TeamList({
   loading = false,
   error = null,
   disabled = false,
-  leagueId
+  leagueId,
 }: TeamListProps) {
   // ⬇️ Bilden som ska visas i sektionens bakgrund
   const [bgUrl, setBgUrl] = useState<string | null>(null);
-
   const navigate = useNavigate();
 
   return (
@@ -38,9 +35,7 @@ export default function TeamList({
           src={bgUrl}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none
-                     absolute inset-0 w-full h-full object-contain
-                     opacity-20 transition-opacity duration-300"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-20 transition-opacity duration-300"
         />
       )}
 
@@ -57,21 +52,18 @@ export default function TeamList({
           {items.map((t) => (
             <li
               key={t.id}
-              className="h-14 flex items-center rounded-md border border-gray-100 cursor-pointer bg-transparent"
+              className="h-14 flex items-center rounded-md border border-gray-100 cursor-pointer bg-transparent hover:bg-gray-50"
               onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
               onMouseLeave={() => setBgUrl(null)}
+              onClick={() =>
+                navigate(`/teams/${t.id}`, {
+                  state: { teamName: t.name, leagueId },
+                })
+              }
             >
               <div className="w-full px-4 py-2">
                 <span className="font-medium text-gray-800">
                   #{t.position} — {t.name}
-            <li key={t.id}>
-              <button type="button"
-                className={styles.row}
-                onClick={() => navigate(`/teams/${t.id}`, { state: { teamName: t.name, leagueId },
-                 })}
-              >
-                <span className={styles.name}>
-                  #{t.position} — {t.name} {/* Visa position */}
                 </span>
               </div>
             </li>
