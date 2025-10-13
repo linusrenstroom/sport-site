@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import React from "react";
+import styles from "./ListPanel.module.css";
+import { useNavigate } from "react-router-dom";
 
 export type Team = {
   id: string | number;
@@ -12,6 +15,7 @@ type TeamListProps = {
   loading?: boolean;
   error?: Error | null;
   disabled?: boolean;
+  leagueId?: string | number; // 👈 nytt
 };
 
 export default function TeamList({
@@ -19,9 +23,12 @@ export default function TeamList({
   loading = false,
   error = null,
   disabled = false,
+  leagueId
 }: TeamListProps) {
   // ⬇️ Bilden som ska visas i sektionens bakgrund
   const [bgUrl, setBgUrl] = useState<string | null>(null);
+
+  const navigate = useNavigate();
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-lg bg-white">
@@ -57,6 +64,14 @@ export default function TeamList({
               <div className="w-full px-4 py-2">
                 <span className="font-medium text-gray-800">
                   #{t.position} — {t.name}
+            <li key={t.id}>
+              <button type="button"
+                className={styles.row}
+                onClick={() => navigate(`/teams/${t.id}`, { state: { teamName: t.name, leagueId },
+                 })}
+              >
+                <span className={styles.name}>
+                  #{t.position} — {t.name} {/* Visa position */}
                 </span>
               </div>
             </li>

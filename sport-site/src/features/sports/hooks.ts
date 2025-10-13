@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
-import type { Sport, League, Team } from "./api"; 
+import type { Sport, League, Team, Player } from "./api"; 
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
@@ -138,6 +138,45 @@ export function useTeams(leagueId: string | number | null) {
       live = false;
     };
   }, [leagueId]);
+
+  return { data, loading, err };
+
+  
+}
+
+export function usePlayers(teamId: string | number | null, leagueId: string | number | null) {
+  const [data, setData] = useState<Player[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [err, setErr] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let live = true;
+
+    if (!teamId) {
+      setData([]);
+      setErr(null);
+      setLoading(false);
+      return;
+    }
+
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await SportsApi.playersByTeam(teamId, leagueId ?? undefined);
+        if (!live) return;
+        // API:t kan redan ge en lista; om det skulle vara { players: [...] } funkar detta ändå
+        setData(res);
+      } catch (e) {
+        if (live) setErr(e as Error);
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+
+    return () => {
+      live = false;
+    };
+  }, [teamId, leagueId]);
 
   return { data, loading, err };
 }
