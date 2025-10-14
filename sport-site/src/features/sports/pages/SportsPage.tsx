@@ -18,6 +18,7 @@ type League = {
   id: string | number;
   name: string;
   season?: string; // "?" betyder att fältet är valfritt
+standings: boolean;
 };
 
 type Team = {

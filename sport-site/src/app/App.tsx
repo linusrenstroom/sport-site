@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import SportsPage from "../features/sports/pages/SportsPage";
 import TeamPage from "../features/sports/pages/TeamPage";
 
