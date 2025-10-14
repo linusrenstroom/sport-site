@@ -24,6 +24,13 @@ export type Team = {
   logos?: { small?: string };
   homeScore?: number;          // ⬅️ Nytt fält: lagets poäng
   awayScore?: number;          // ⬅️ Nytt fält: motståndarens poäng
+  gamesPlayed?: string | number;
+  points?: string | number;
+  goalDifference?: string | number;
+  won?: string | number;
+  draw?: string | number;
+  loss?: string | number;
+
 };
 
 export async function inspectLeague(leagueId: string | number) {
@@ -50,12 +57,30 @@ export const SportsApi = {
       const res = await api<any>(`/leagues/${leagueId}/standings`);
       const standings = res?.groups?.[0]?.standings;
       if (standings && standings.length > 0) {
-        return standings.map((item: any) => ({
+        return standings.map((item: any) => {
+          const stats = item.stats || [];
+          const gp = stats.find((s: any) => s.name === "gp")?.value ?? "-";
+          const pts = stats.find((s: any) => s.name === "pts")?.value ?? "-";
+         const gd = stats.find((s: any) => s.name === "gd")?.value ?? "-";
+        const w = stats.find((s: any) => s.name === "w")?.value ?? "-";
+
+        const d = stats.find((s: any) => s.name === "d")?.value ?? "-";
+         const l = stats.find((s: any) => s.name === "l")?.value ?? "-";
+
+
+          return {
           id: item.team.id,
           name: item.team.name,
           position: item.position,
           logos: item.team.logos,
-        }));
+          gamesPlayed: gp,
+          points: pts,
+          goalDifference: gd,
+          won: w,
+          draw: d, 
+          loss: l,
+          };
+        });
       }
     } catch (err) {
       // ignorera 404
