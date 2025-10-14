@@ -5,6 +5,9 @@ export type Team = {
   name: string;
   position?: number;
   logos?: { small?: string };
+  opponent?: string;
+  homeScore?: number; // ⬅️ Nytt
+  awayScore?: number; // ⬅️ Nytt
 };
 
 type TeamListProps = {
@@ -20,12 +23,10 @@ export default function TeamList({
   error = null,
   disabled = false,
 }: TeamListProps) {
-  // ⬇️ Bilden som ska visas i sektionens bakgrund
   const [bgUrl, setBgUrl] = useState<string | null>(null);
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-lg bg-white">
-      {/* 🔹 Bakgrundsbild för hela blocket */}
       {bgUrl && (
         <img
           src={bgUrl}
@@ -49,14 +50,20 @@ export default function TeamList({
         <ul className="relative z-10 flex flex-col gap-2">
           {items.map((t) => (
             <li
-              key={t.id}
+              key={t.id + (t.opponent || "")}
               className="h-14 flex items-center rounded-md border border-gray-100 cursor-pointer bg-transparent"
               onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
               onMouseLeave={() => setBgUrl(null)}
             >
               <div className="w-full px-4 py-2">
                 <span className="font-medium text-gray-800">
-                  #{t.position} — {t.name}
+                  {t.position ? `#${t.position} — ` : ""}
+                  {t.name}{" "}
+                  {t.opponent ? `- ${t.opponent}` : ""}{" "}
+                  {/* ⬅️ Lägg till resultat */}
+                  {t.homeScore !== undefined && t.awayScore !== undefined
+                    ? `(${t.homeScore}-${t.awayScore})`
+                    : ""}
                 </span>
               </div>
             </li>
