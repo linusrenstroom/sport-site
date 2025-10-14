@@ -1,0 +1,51 @@
+/* src/features/sports/components/TeamList.module.css */
+
+.logoWrap {
+  /* liten, fast ruta till höger */
+  width: 10px;          /* justera storleken här */
+  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #e5e7eb; /* samma ton som Tailwind gray-200 */
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;            /* motsvarar Tailwind space-x-2/gap-2 */
+  min-width: 0;           /* behövs för att truncate ska funka */
+}
+
+.posBadge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 2.5rem;      /* ~40px */
+  padding: 0.125rem 0.5rem; /* py-0.5 px-2 */
+  border-radius: 0.375rem;  /* rounded-md */
+  background: #f3f4f6;      /* bg-gray-100 */
+  font-size: 0.75rem;       /* text-xs */
+  font-weight: 500;         /* font-medium */
+  color: #374151;           /* text-gray-700 */
+}
+
+.teamName {
+  font-weight: 500;         /* font-medium */
+  color: #1f2937;           /* text-gray-800 */
+  vertical-align: middle;   /* align-middle */
+  overflow: hidden;         /* truncate */
+  text-overflow: ellipsis;  /* truncate */
+  white-space: nowrap;      /* truncate */
+}

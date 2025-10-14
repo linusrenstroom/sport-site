@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
+import styles from "./TeamList.module.css"; // ⬅️ importera CSS-modulen
+
 
 export type Team = {
   id: string | number;
@@ -13,7 +15,7 @@ type TeamListProps = {
   loading?: boolean;
   error?: Error | null;
   disabled?: boolean;
-  leagueId?: string | number; // 👈 nytt
+  leagueId?: string | number;
 };
 
 export default function TeamList({
@@ -23,54 +25,62 @@ export default function TeamList({
   disabled = false,
   leagueId,
 }: TeamListProps) {
-  // ⬇️ Bilden som ska visas i sektionens bakgrund
-  const [bgUrl, setBgUrl] = useState<string | null>(null);
   const navigate = useNavigate();
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-lg bg-white">
-      {/* 🔹 Bakgrundsbild för hela blocket */}
-      {bgUrl && (
-        <img
-          src={bgUrl}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-20 transition-opacity duration-300"
-        />
-      )}
+      <h3 className="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-emerald-600 bg-clip-text text-transparent">
+        Tabell
+      </h3>
 
-      <h3 className="relative z-10 text-lg font-semibold mb-3">Tabell</h3>
 
-      {disabled && <p className="relative z-10 opacity-70">Välj en liga.</p>}
-      {!disabled && loading && <p className="relative z-10">Laddar tabell…</p>}
-      {!disabled && error && (
-        <p className="relative z-10 text-red-600">Fel: {error.message}</p>
-      )}
+      {disabled && <p className="opacity-70">Välj en liga.</p>}
+      {!disabled && loading && <p>Laddar tabell…</p>}
+      {!disabled && error && <p className="text-red-600">Fel: {error.message}</p>}
 
       {!disabled && !loading && !error && (
-        <ul className="relative z-10 flex flex-col gap-2">
+        <ul className="list-none flex flex-col gap-2">
           {items.map((t) => (
-            <li
-              key={t.id}
-              className="h-14 flex items-center rounded-md border border-gray-100 cursor-pointer bg-transparent hover:bg-gray-50"
-              onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
-              onMouseLeave={() => setBgUrl(null)}
-              onClick={() =>
-                navigate(`/teams/${t.id}`, {
-                  state: { teamName: t.name, leagueId },
-                })
-              }
-            >
-              <div className="w-full px-4 py-2">
-                <span className="font-medium text-gray-800">
-                  #{t.position} — {t.name}
+            <li key={t.id}>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/teams/${t.id}`, { state: { teamName: t.name, leagueId } })
+                }
+                className="relative flex h-14 w-full items-center justify-between gap-3
+             rounded-lg border border-gray-200 bg-white px-3 text-left
+             shadow-sm hover:bg-gray-50 overflow-hidden"
+              >
+                {/* Bakgrundslogo (vattenstämpel) */}
+                {t.logos?.small && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-end pr-2 opacity-70"
+                  >
+                    <img
+                      src={t.logos.small}
+                      alt=""
+                      loading="lazy"
+                      className="h-10 w-10 object-contain"
+                    />
+                  </span>
+                )}
+
+                {/* Innehåll överst */}
+                <span className="relative z-10 flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 inline-flex min-w-[2.5rem] justify-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+                    #{t.position}
+                  </span>
+                  <span className="truncate font-medium text-gray-800 align-middle">
+                    {t.name}
+                  </span>
                 </span>
-              </div>
+              </button>
             </li>
           ))}
 
           {!items.length && (
-            <li className="relative z-10">
+            <li>
               <em>Ingen tabell hittades.</em>
             </li>
           )}
