@@ -4,35 +4,10 @@ import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
 import LeagueList from "../components/LeagueList";
 import TeamList from "../components/TeamList";
-
-// === Typdefinitioner ===
-// Dessa beskriver hur data för sporter, ligor och lag ser ut.
-// Ni kan senare flytta dessa till en gemensam "types.ts"-fil om ni vill återanvända dem.
-
-type Sport = {
-  id: string | number;
-  name: string;
-};
-
-type League = {
-  id: string | number;
-  name: string;
-  season?: string; // "?" betyder att fältet är valfritt
-standings: boolean;
-};
-
-type Team = {
-  id: string | number;
-  name: string;
-};
-
-// Typen för hur hooks (useSports, useLeagues, useTeams) returnerar data.
-// De innehåller själva datan, samt status för laddning och eventuella fel.
-type DataHook<T> = {
-  data: T[] | null;
-  loading: boolean;
-  err: Error | null;
-};
+import type { League } from "../types/leagues"
+import type { Sport } from "../types/sports"
+import type { Team } from "../types/teams"
+import type { DataHook } from "../types/datahook";
 
 // === Huvudkomponenten för sidan ===
 export default function SportsPage() {

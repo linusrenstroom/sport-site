@@ -1,20 +1,15 @@
-import { useState } from 'react';
-import styles from './ListPanel.module.css';
+import { useState } from "react";
+import { useLeagueFilters } from "../filters/useLeagueFilters";
+import styles from "./ListPanel.module.css";
+import type { League } from "../types/leagues";
 
-type League = {
-  id: string | number;
-  name: string;
-  season?: string;
-  standings: boolean;
-};
-
-type LeagueListProps = {
-  items?: League[];
+type Props = {
+  items: League[];
   loading?: boolean;
   error?: Error | null;
   disabled?: boolean;
-  selectedLeagueIdIn?: League['id'];
-  onChangeOut?: (id: League['id']) => void;
+  onChangeOut?: (id: League["id"]) => void;
+  selectedLeagueIdIn?: League["id"];
 };
 
 export default function LeagueList({
@@ -24,76 +19,79 @@ export default function LeagueList({
   disabled = false,
   onChangeOut,
   selectedLeagueIdIn,
-}: LeagueListProps) {
+}: Props) {
   const [showPlayoffs, setShowPlayoffs] = useState(false);
+  const {
+    filteredItems,
+    uniqueLeagues,
+    availableSeasons,
+    selectedMainLeague,
+    selectedSeason,
+    setSelectedMainLeague,
+    setSelectedSeason,
+  } = useLeagueFilters(items, showPlayoffs);
 
-  if (!items || items.length === 0) {
-    return (
-      <section className={styles.panel}>
-        <h3>Ligor</h3>
-        <p><em>Inga ligor.</em></p>
-      </section>
-    );
-  }
-
-  // Regex för att hitta slutspel/kval osv
-  const playoffsRegex = /(Final|Kval)/i;
-
-  // Filtrera ligor eller slutspel beroende på toggle
-  const filteredItems = items.filter(l =>
-    showPlayoffs ? playoffsRegex.test(l.name) : !playoffsRegex.test(l.name)
-  );
+  if (!items.length) return <p>Inga ligor.</p>;
 
   return (
     <section className={styles.panel}>
-      <h3>Ligor</h3>
+      <h3 className="text-lg font-semibold mb-2">Ligor</h3>
 
-      {disabled && <p style={{ opacity: 0.7 }}>Välj en sport.</p>}
-      {!disabled && loading && <p>Laddar…</p>}
-      {!disabled && error && <p style={{ color: 'crimson' }}>Fel: {error.message}</p>}
+      {/* Filtersektion */}
+      <div className="mb-3 flex flex-col gap-3">
+        <button
+          onClick={() => setShowPlayoffs(!showPlayoffs)}
+          className="px-3 py-1 rounded-lg border border-gray-300 bg-gray-100 hover:bg-gray-200 transition"
+        >
+          {showPlayoffs ? "Visa ligor" : "Visa slutspel"}
+        </button>
 
-      {!disabled && !loading && !error && (
-        <>
-          {/* Toggle-knapp */}
-          <div className="mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Välj liga</label>
+          <select
+            value={selectedMainLeague}
+            onChange={(e) => {
+              setSelectedMainLeague(e.target.value);
+              setSelectedSeason('');
+            }}
+            className="w-full p-2 border border-gray-300 rounded-lg"
+          >
+            <option value="">Alla ligor</option>
+            {uniqueLeagues.map(name => <option key={name}>{name}</option>)}
+          </select>
+        </div>
+
+        {availableSeasons.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Välj säsong</label>
+            <select
+              value={selectedSeason}
+              onChange={(e) => setSelectedSeason(e.target.value)}
+              className="w-full p-2 border border-gray-300 rounded-lg"
+            >
+              <option value="">Alla säsonger</option>
+              {availableSeasons.map(s => <option key={s}>{s}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Lista */}
+      <ul className={styles.list}>
+        {filteredItems.map(l => (
+          <li key={l.id}>
             <button
               type="button"
-              onClick={() => setShowPlayoffs(!showPlayoffs)}
-
-              className="px-3 py-1 rounded-lg border border-gray-300 bg-gray-100 hover:bg-gray-200 transition"
+              className={`${styles.row} ${selectedLeagueIdIn === l.id ? styles.active : ''}`}
+              onClick={() => onChangeOut?.(l.id)}
             >
-              {showPlayoffs ? 'Visa ligor' : 'Visa slutspel'}
+              <span className={styles.name}>
+                {l.name} {l.season && <span className={styles.season}>({l.season})</span>}
+              </span>
             </button>
-          </div>
-
-          <ul className={styles.list}>
-            {filteredItems.map(l => (
-              <li key={l.id}>
-                <button
-                  type="button"
-                  className={`${styles.row} ${selectedLeagueIdIn === l.id ? styles.active : ''
-                    }`}
-                  onClick={() => {
-                    console.log("Klickad liga ID:", l.id); // <-- Lägg till här
-                    if (onChangeOut) onChangeOut(l.id);   // Befintlig callback
-                  }}
-                >
-                  <span className={styles.name}>
-                    {l.name}{' '}
-                    {l.season && <span className={styles.season}>({l.season})</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
-
-            {!filteredItems.length && (
-              <li>
-                <em>Inga {showPlayoffs ? 'slutspel' : 'ligor'} hittades.</em>
-              </li>
-            )}
-          </ul>
-        </>
-      )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
