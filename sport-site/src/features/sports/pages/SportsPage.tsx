@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { useLeagues, useSports, useTeams } from "../hooks";
+import { useLeagues, useSports, useTeams, useEvents } from "../hooks";
 import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
 import LeagueList from "../components/LeagueList";
 import TeamList from "../components/TeamList";
+import EventList from "../components/EventList";
 import type { League } from "../types/leagues"
 import type { Sport } from "../types/sports"
 import type { Team } from "../types/teams"
+import type { EventItem } from "../types/event-item"
 import type { DataHook } from "../types/datahook";
 
 // === Huvudkomponenten för sidan ===
@@ -22,6 +24,7 @@ export default function SportsPage() {
   const sports: DataHook<Sport> = useSports();                 // Hämtar alla sporter
   const leagues: DataHook<League> = useLeagues(selectedSportId); // Hämtar ligor för vald sport
   const teams: DataHook<Team> = useTeams(selectedLeagueId);      // Hämtar lag för vald liga
+  const events: DataHook<EventItem> = useEvents(selectedLeagueId)
 
   return (
     <>
@@ -65,6 +68,13 @@ export default function SportsPage() {
           disabled={!selectedLeagueId}
           leagueId={selectedLeagueId ?? undefined}            // Inaktiv tills en liga är vald
         />
+
+        <EventList
+          items={events.data ?? []}
+          loading={events.loading}
+          error={events.err}
+          disabled={!selectedLeagueId}
+          leagueId={selectedLeagueId ?? undefined} />
       </main>
     </>
   );

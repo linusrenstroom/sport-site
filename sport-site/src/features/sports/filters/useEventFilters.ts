@@ -1,0 +1,46 @@
+// src/utils/events.ts
+import type { EventItem } from "../types/event-item";
+
+/** Gör "+0200" -> "+02:00" så Date kan parsa säkert */
+export function toDateMs(raw: string): number {
+  const iso = raw?.replace?.(/([+-]\d{2})(\d{2})$/, "$1:$2") ?? raw;
+  const ms = new Date(iso).getTime();
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+/** Snyggt datum i sv-SE */
+export function formatEventDate(raw: string): string {
+  const ms = toDateMs(raw);
+  if (!ms) return raw;
+  return new Date(ms).toLocaleString("sv-SE", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Bedöm om en match är färdigspelad */
+export function isFinished(ev: EventItem): boolean {
+  if (ev.status === "FINISHED") return true;
+  const hasScores =
+    ev.homeTeamScore !== undefined &&
+    ev.homeTeamScore !== null &&
+    ev.visitingTeamScore !== undefined &&
+    ev.visitingTeamScore !== null;
+  return hasScores;
+}
+
+/** Sortera på startDate, nyast först */
+export function sortByStartDateDesc(a: EventItem, b: EventItem): number {
+  return toDateMs(b.startDate) - toDateMs(a.startDate);
+}
+
+/** Plocka ut de N senaste avklarade matcherna (default 3) */
+export function getLatestFinished(
+  items: EventItem[],
+  n = 3
+): EventItem[] {
+  return items.filter(isFinished).sort(sortByStartDateDesc).slice(0, n);
+}

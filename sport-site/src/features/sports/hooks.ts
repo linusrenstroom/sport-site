@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
-import type { Sport, League, Team, Player } from "./api"; 
+import type { Sport, League, Team, EventItem, Player } from "./api";
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
@@ -123,7 +123,7 @@ export function useTeams(leagueId: string | number | null) {
     (async () => {
       try {
         setLoading(true);
-        const res = await SportsApi.teamsByLeague(leagueId); 
+        const res = await SportsApi.teamsByLeague(leagueId);
         // Kan returnera { teams: [...] } eller bara en lista
         if (!live) return;
         setData(pickList<Team>(res, "teams"));
@@ -141,8 +141,11 @@ export function useTeams(leagueId: string | number | null) {
 
   return { data, loading, err };
 
-  
 }
+
+//--------------------------------------------------------------------------------------------
+//UsePlayers
+//--------------------------------------------------------------------------------------------
 
 export function usePlayers(teamId: string | number | null, leagueId: string | number | null) {
   const [data, setData] = useState<Player[]>([]);
@@ -177,6 +180,51 @@ export function usePlayers(teamId: string | number | null, leagueId: string | nu
       live = false;
     };
   }, [teamId, leagueId]);
+
+  return { data, loading, err };
+}
+
+
+//------------------------------------------------------------------------------------
+//  UseEvents
+//------------------------------------------------------------------------------------
+
+
+export function useEvents(leagueId: string | number | null) {
+  const [data, setData] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let live = true;
+
+    if (!leagueId) {
+      setData([]);
+      setErr(null);
+      setLoading(false);
+      return;
+    }
+
+    (async () => {
+      try {
+        setLoading(true);
+        console.log("[useEvents] leagueId =", leagueId);
+
+        const arr = await SportsApi.events(leagueId);
+        console.log("[useEvents] response array length =", arr?.length, arr);
+
+        if (!live) return;
+        setData(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        console.error("[useEvents] error", e);
+        if (live) setErr(e as Error);
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+
+    return () => { live = false; };
+  }, [leagueId]);
 
   return { data, loading, err };
 }

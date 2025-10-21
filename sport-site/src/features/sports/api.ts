@@ -19,7 +19,7 @@ export type Team = {
   id: string | number;
   name: string;
   leagueId?: string | number;
-  position?: number; 
+  position?: number;
   opponent?: string;          // ⬅️ Nytt fält: motståndarlag
   logos?: { small?: string };
   homeScore?: number;          // ⬅️ Nytt fält: lagets poäng
@@ -30,7 +30,28 @@ export type Team = {
   won?: string | number;
   draw?: string | number;
   loss?: string | number;
+};
 
+export type EventItem = {
+  id: number;
+  startDate: string;
+  homeTeamScore?: number | null;
+  visitingTeamScore?: number | null;
+
+  visitingTeam?: {
+    id?: number;
+    name?: string;
+    logos?: {
+      small?: string;
+      [size: string]: string | undefined;
+    };
+  };
+
+  homeTeam?: {
+    id?: number;
+    name?: string;
+    logos?: { small?: string };
+  };
 };
 
 export async function inspectLeague(leagueId: string | number) {
@@ -61,24 +82,24 @@ export const SportsApi = {
           const stats = item.stats || [];
           const gp = stats.find((s: any) => s.name === "gp")?.value ?? "-";
           const pts = stats.find((s: any) => s.name === "pts")?.value ?? "-";
-         const gd = stats.find((s: any) => s.name === "gd")?.value ?? "-";
-        const w = stats.find((s: any) => s.name === "w")?.value ?? "-";
+          const gd = stats.find((s: any) => s.name === "gd")?.value ?? "-";
+          const w = stats.find((s: any) => s.name === "w")?.value ?? "-";
 
-        const d = stats.find((s: any) => s.name === "d")?.value ?? "-";
-         const l = stats.find((s: any) => s.name === "l")?.value ?? "-";
+          const d = stats.find((s: any) => s.name === "d")?.value ?? "-";
+          const l = stats.find((s: any) => s.name === "l")?.value ?? "-";
 
 
           return {
-          id: item.team.id,
-          name: item.team.name,
-          position: item.position,
-          logos: item.team.logos,
-          gamesPlayed: gp,
-          points: pts,
-          goalDifference: gd,
-          won: w,
-          draw: d, 
-          loss: l,
+            id: item.team.id,
+            name: item.team.name,
+            position: item.position,
+            logos: item.team.logos,
+            gamesPlayed: gp,
+            points: pts,
+            goalDifference: gd,
+            won: w,
+            draw: d,
+            loss: l,
           };
         });
       }
@@ -100,7 +121,7 @@ export const SportsApi = {
         awayScore: event.visitingTeamScore,   // ⬅️ lägg poäng
       });
       // Bortalag
-   
+
     });
 
     return teams;
@@ -109,5 +130,8 @@ export const SportsApi = {
   leagueSeasons: (leagueId: string | number): Promise<string[]> =>
     api<string[]>(`/leagues/${leagueId}/seasons`).then((res) => res ?? []),
 
-   
+  events: async (leagueId: string | number) => {
+    const res = await api<any>(`/leagues/${leagueId}/events`);
+    return res?.events ?? []; // <-- returnera alltid en array
+  }
 };
