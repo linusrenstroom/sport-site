@@ -1,1 +1,170 @@
 @import "tailwindcss";
+
+/* === GLOBAL DARK/LIGHT THEME STYLES === */
+
+/* ====== 🌓 DARK MODE BAS ====== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Grundfärg för hela dark mode */
+:root[data-theme='dark'] body {
+  background-color: #0f172a; /* nästan svart */
+  color: #f9fafb; /* vit text */
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* ====== 🧱 PANELER, SEKTIONSER, DIVAR ====== */
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .box,
+:root[data-theme='dark'] main,
+:root[data-theme='dark'] section,
+:root[data-theme='dark'] aside,
+:root[data-theme='dark'] div {
+  background-color: #1e293b; /* mörkgrå */
+  color: #f9fafb;
+  border-color: #334155;
+}
+
+/* ====== 🔘 KNAPPAR ====== */
+:root[data-theme='dark'] button {
+  background-color: #1e293b;
+  border: 1px solid #475569;
+  color: #f9fafb;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+:root[data-theme='dark'] button:hover {
+  background-color: #334155; /* lite ljusare */
+  border-color: #64748b;
+}
+
+/* ====== ✏️ INPUTS, SELECTS, TEXTAREAS ====== */
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #f9fafb;
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Dropdown-menyer och optioner */
+:root[data-theme='dark'] option {
+  background-color: #0f172a;
+  color: #f9fafb;
+}
+
+/* ====== 🧭 RUBRIKER & TEXT ====== */
+:root[data-theme='dark'] h1,
+:root[data-theme='dark'] h2,
+:root[data-theme='dark'] h3,
+:root[data-theme='dark'] h4,
+:root[data-theme='dark'] h5,
+:root[data-theme='dark'] h6,
+:root[data-theme='dark'] label,
+:root[data-theme='dark'] p,
+:root[data-theme='dark'] span {
+  color: #f9fafb;
+}
+
+/* ====== 📊 TABELLER ====== */
+:root[data-theme='dark'] table {
+  background-color: #1e293b;
+  color: #f9fafb;
+  border-color: #334155;
+}
+
+:root[data-theme='dark'] th {
+  color: #f9fafb;
+  border-bottom: 1px solid #475569;
+}
+
+:root[data-theme='dark'] td {
+  color: #f9fafb;
+  border-bottom: 1px solid #334155;
+}
+
+:root[data-theme='dark'] tr:hover {
+  background-color: #273449;
+}
+
+/* ====== 🔗 LÄNKAR ====== */
+:root[data-theme='dark'] a {
+  color: #60a5fa; /* blå */
+}
+
+:root[data-theme='dark'] a:hover {
+  color: #93c5fd;
+}
+
+/* ====== ⚽ STÖD FÖR CSS-MODULER ====== */
+:root[data-theme='dark'] .teamName,
+:root[data-theme='dark'] .row,
+:root[data-theme='dark'] .posBadge {
+  color: #ffffff !important;
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+/* ====== 🎯 SPORTMENY (Dark Mode Fix) ====== */
+:root[data-theme='dark'] .sportMenu {
+  background-color: transparent;
+  display: flex;
+  gap: 0.5rem;
+}
+
+:root[data-theme='dark'] .sportMenu .button {
+  background-color: #1e293b; /* mörkgrå */
+  border: 1px solid #475569;
+  color: #f9fafb;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+:root[data-theme='dark'] .sportMenu .button:hover {
+  background-color: #334155;
+}
+
+/* Aktiv sportknapp */
+:root[data-theme='dark'] .sportMenu .button.active {
+  background-color: #2563eb; /* blå highlight */
+  color: #ffffff !important;
+  border-color: #3b82f6;
+}
+
+/* ====== 🌙 DARK MODE TOGGLE & HEADER ====== */
+:root[data-theme='dark'] header,
+:root[data-theme='dark'] nav {
+  background-color: #1e293b;
+  border-bottom: 1px solid #334155;
+  color: #f9fafb;
+}
+
+:root[data-theme='dark'] header h1,
+:root[data-theme='dark'] nav span,
+:root[data-theme='dark'] nav a {
+  color: #f9fafb;
+}
+
+:root[data-theme='dark'] .theme-toggle {
+  background-color: #1e293b;
+  color: #f9fafb;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ====== 💫 SMÅ DETALJER ====== */
+:root[data-theme='dark'] select:focus,
+:root[data-theme='dark'] input:focus,
+:root[data-theme='dark'] button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}

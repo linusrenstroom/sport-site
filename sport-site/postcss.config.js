@@ -1,6 +1,6 @@
 export default {
   plugins: {
-    "@tailwindcss/postcss": {},
+    "@tailwindcss/postcss": {},   // 👈 nytt i v4
     autoprefixer: {},
   },
 };

@@ -1,7 +1,6 @@
 /* src/features/sports/components/TeamList.module.css */
 
 .logoWrap {
-  /* liten, fast ruta till höger */
   width: 10px;          /* justera storleken här */
   height: 10px;
   display: inline-flex;
@@ -48,4 +47,19 @@
   overflow: hidden;         /* truncate */
   text-overflow: ellipsis;  /* truncate */
   white-space: nowrap;      /* truncate */
+}
+
+/* 🌙 DARK THEME (Tailwind v4 – via data-theme="dark") */
+:root[data-theme='dark'] .logoWrap {
+  background: rgba(31, 41, 55, 0.8); /* gray-800 med opacity */
+  border-color: #374151;              /* gray-700 */
+}
+
+:root[data-theme='dark'] .posBadge {
+  background: #374151; /* gray-700 */
+  color: #f9fafb;      /* gray-100 */
+}
+
+:root[data-theme='dark'] .teamName {
+  color: #e5e7eb;      /* gray-200 */
 }
