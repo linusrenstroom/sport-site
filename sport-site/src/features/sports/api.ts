@@ -1,4 +1,6 @@
 import { api } from "../../lib/fetcher";
+import type { Player } from "./types/players";
+
 
 /**
  * Typdefinitioner för domänobjekt
@@ -54,21 +56,8 @@ export type EventItem = {
   };
 };
 
-export type Player = {
-  count: number;
-  id: string | number;
-  name: string;
-  number?: string | number;
-  position?: string;
-  nationality?: string;
-   gamesPlayed?: string | number;
-   team: {
-    id: number;
-    name?: string;
-    logos?: { small?: string };
-  };
 
-}
+
 
 
 export async function inspectLeague(leagueId: string | number) {
@@ -87,10 +76,7 @@ async function fetchLeaders(
 ): Promise<Player[]> {
   try {
     // Anpassa endpoint för specialfall
-    const endpoint =
-      type === "send-off"
-        ? "sendoff-leaders"
-        : `${type}-leaders`;
+    const endpoint =   `${type}-leaders`;
 
     const res = await api<any>(`/leagues/${leagueId}/${endpoint}?limit=${limit}`);
     const stats = res?.playerStats ?? [];
