@@ -33,6 +33,23 @@ export type Team = {
 
 };
 
+export type Player = {
+  count: number;
+  id: string | number;
+  name: string;
+  number?: string | number;
+  position?: string;
+  nationality?: string;
+   gamesPlayed?: string | number;
+   team: {
+    id: number;
+    name?: string;
+    logos?: { small?: string };
+  };
+
+}
+
+
 export async function inspectLeague(leagueId: string | number) {
   try {
     const matches = await api<any>(`/leagues/${leagueId}/matches`);
@@ -41,6 +58,62 @@ export async function inspectLeague(leagueId: string | number) {
     console.error("Fel vid API-anrop:", error);
   }
 }
+
+async function fetchLeaders(
+  leagueId: string | number,
+  type: "point" | "assist" | "scoring" | "booking" | "send-off",
+  limit: number = 300
+): Promise<Player[]> {
+  try {
+    // Anpassa endpoint för specialfall
+    const endpoint =
+      type === "send-off"
+        ? "sendoff-leaders"
+        : `${type}-leaders`;
+
+    const res = await api<any>(`/leagues/${leagueId}/${endpoint}?limit=${limit}`);
+    const stats = res?.playerStats ?? [];
+
+    const normalizeName = (name: string) =>
+      name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    const merged: Record<string, Player> = {};
+
+    stats.forEach((p: any) => {
+      const key = normalizeName(p.name);
+
+      // 💡 Hämta gamesPlayed om det finns
+      const gamesPlayed = p.gamesPlayed ?? p.stats?.gamesPlayed ?? null;
+
+      if (merged[key]) {
+        merged[key].count += p.count ?? 0;
+        // 🧠 Ta högsta antalet matcher (för säkerhets skull)
+        if (gamesPlayed && (!merged[key].gamesPlayed || gamesPlayed > merged[key].gamesPlayed)) {
+          merged[key].gamesPlayed = gamesPlayed;
+        }
+      } else {
+        merged[key] = {
+          id: p.id,
+          name: p.name,
+          count: p.count ?? 0,
+          gamesPlayed: gamesPlayed,
+          team: {
+            id: p.team?.id,
+            name: p.team?.name,
+            logos: p.team?.logos,
+          },
+        };
+      }
+    });
+
+    return Object.values(merged);
+  } catch (err) {
+    console.error(`Fel vid hämtning av ${type}-leaders:`, err);
+    return [];
+  }
+}
+
+
 
 /**
  * SportsApi
@@ -110,4 +183,24 @@ export const SportsApi = {
     api<string[]>(`/leagues/${leagueId}/seasons`).then((res) => res ?? []),
 
    
+  
+  pointLeadersByLeague: (leagueId: string | number) =>
+    fetchLeaders(leagueId, "point"),
+
+  assistLeadersByLeague: (leagueId: string | number) =>
+    fetchLeaders(leagueId, "assist"),
+
+  goalLeadersByLeague: (leagueId: string | number) =>
+    fetchLeaders(leagueId, "scoring"),
+
+  bookingLeadersByLeague: (leagueId: string | number) =>
+    fetchLeaders(leagueId, "booking" ),
+
+  sendOffLeadersByLeague: (leagueId: string | number) =>
+    fetchLeaders(leagueId, "send-off"),
+
+
+
+
+
 };
