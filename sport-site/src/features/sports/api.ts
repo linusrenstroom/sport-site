@@ -206,7 +206,7 @@ export const SportsApi = {
   events: async (leagueId: string | number) => {
     const res = await api<any>(`/leagues/${leagueId}/events`);
     return res?.events ?? []; // <-- returnera alltid en array
-  }
+  },
    
   
   pointLeadersByLeague: (leagueId: string | number) =>
