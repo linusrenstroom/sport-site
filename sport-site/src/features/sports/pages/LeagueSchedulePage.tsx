@@ -1,3 +1,3 @@
 export default function LeagueSchedulePage(){
-    <h1>Hej</h1>
+    <h1>Hej</h1>;
 }
