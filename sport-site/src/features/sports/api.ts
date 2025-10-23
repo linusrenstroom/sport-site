@@ -68,20 +68,20 @@ export async function inspectLeague(leagueId: string | number) {
     console.error("Fel vid API-anrop:", error);
   }
 }
-
+//Funktion som hämtar "ledare" eller rättare sagt de som toppar kategorierna som "type" visar
 async function fetchLeaders(
   leagueId: string | number,
   type: "point" | "assist" | "scoring" | "booking" | "send-off",
   limit: number = 300
 ): Promise<Player[]> {
   try {
-    // Anpassa endpoint för specialfall
+    
     const endpoint =   `${type}-leaders`;
 
     const res = await api<any>(`/leagues/${leagueId}/${endpoint}?limit=${limit}`);
     const stats = res?.playerStats ?? [];
 
-    const normalizeName = (name: string) =>
+    const normalizeName = (name: string) => //Denna var väsentlig då api kunde tillexempel innehålla Nicklas BäckstrÖm samt Nicklas BäckstrOm
       name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
     const merged: Record<string, Player> = {};
@@ -89,12 +89,12 @@ async function fetchLeaders(
     stats.forEach((p: any) => {
       const key = normalizeName(p.name);
 
-      // 💡 Hämta gamesPlayed om det finns
+      
       const gamesPlayed = p.gamesPlayed ?? p.stats?.gamesPlayed ?? null;
 
       if (merged[key]) {
         merged[key].count += p.count ?? 0;
-        // 🧠 Ta högsta antalet matcher (för säkerhets skull)
+        
         if (gamesPlayed && (!merged[key].gamesPlayed || gamesPlayed > merged[key].gamesPlayed)) {
           merged[key].gamesPlayed = gamesPlayed;
         }
