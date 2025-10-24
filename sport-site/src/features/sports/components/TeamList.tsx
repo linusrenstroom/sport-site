@@ -14,7 +14,7 @@ export type Team = {
   logos?: { small?: string };
   opponent?: string;
   homeScore?: number;
-  awayScore?: number;
+  awayScore?: number; //jalla då
 };
 
 type TeamListProps = {
