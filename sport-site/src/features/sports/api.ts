@@ -189,8 +189,9 @@ export const SportsApi = {
   leagueSeasons: (leagueId: string | number): Promise<string[]> =>
     api<string[]>(`/leagues/${leagueId}/seasons`).then((res) => res ?? []),
 
-  events: async (leagueId: string | number) => {
-    const res = await api<any>(`/leagues/${leagueId}/events`);
+  events: async (leagueId: string | number, limit: number = 1000) => {
+     
+    const res = await api<any>(`/leagues/${leagueId}/events?limit=${limit}`);
     return res?.events ?? []; // <-- returnera alltid en array
   },
    
