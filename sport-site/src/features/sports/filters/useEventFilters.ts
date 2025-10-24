@@ -44,3 +44,15 @@ export function getLatestFinished(
 ): EventItem[] {
   return items.filter(isFinished).sort(sortByStartDateDesc).slice(0, n);
 }
+
+export function filterEventsByDate(items: EventItem[], date: Date | null): EventItem[] {
+  if (!date) return items;
+
+  // Få YYYY-MM-DD i lokal tid (inte UTC)
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const localDateStr = `${year}-${month}-${day}`; // t.ex. "2025-10-27"
+
+  return items.filter(ev => ev.startDate.startsWith(localDateStr));
+}
