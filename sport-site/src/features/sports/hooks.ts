@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
-import type { Sport, League, Team, EventItem, Player } from "./api";
+import type { Sport, League, Team, EventItem } from "./api";
+import type {Player} from "./types/players"
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
@@ -141,21 +142,23 @@ export function useTeams(leagueId: string | number | null) {
 
   return { data, loading, err };
 
+  
 }
 
-//--------------------------------------------------------------------------------------------
-//UsePlayers
-//--------------------------------------------------------------------------------------------
-
-export function usePlayers(teamId: string | number | null, leagueId: string | number | null) {
+export function usePlayers(
+  teamId: string | number | null,
+  leagueId: string | number | null,
+  type: "point" | "assist" | "scoring"|"booking"|"send-off" = "point" // 👈 Ny parameter
+) {
   const [data, setData] = useState<Player[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [err, setErr] = useState<Error | null>(null);
+  console.log(leagueId);
 
   useEffect(() => {
     let live = true;
 
-    if (!teamId) {
+    if (!teamId || !leagueId) {
       setData([]);
       setErr(null);
       setLoading(false);
@@ -165,10 +168,30 @@ export function usePlayers(teamId: string | number | null, leagueId: string | nu
     (async () => {
       try {
         setLoading(true);
-        const res = await SportsApi.playersByTeam(teamId, leagueId ?? undefined);
+
+        // 👇 Dynamiskt API-anrop baserat på typ
+        let allPlayers: Player[] = [];
+        if (type === "assist") {
+          allPlayers = await SportsApi.assistLeadersByLeague(leagueId);
+        } else if (type === "scoring") {
+          allPlayers = await SportsApi.goalLeadersByLeague(leagueId);
+        } else if (type === "booking"){
+          allPlayers = await SportsApi.bookingLeadersByLeague(leagueId);
+        }else if (type === "send-off"){
+          allPlayers = await SportsApi.sendOffLeadersByLeague(leagueId);
+        }
+         else {
+          allPlayers = await SportsApi.pointLeadersByLeague(leagueId);
+        }
+
         if (!live) return;
-        // API:t kan redan ge en lista; om det skulle vara { players: [...] } funkar detta ändå
-        setData(res);
+
+        // 👇 Filtrera fram rätt lag
+        const teamPlayers = allPlayers.filter(
+          (p: any) => String(p.team?.id) === String(teamId)
+        );
+
+        setData(teamPlayers);
       } catch (e) {
         if (live) setErr(e as Error);
       } finally {
@@ -179,7 +202,7 @@ export function usePlayers(teamId: string | number | null, leagueId: string | nu
     return () => {
       live = false;
     };
-  }, [teamId, leagueId]);
+  }, [teamId, leagueId, type]); // 👈 Lägg till `type` som dependency
 
   return { data, loading, err };
 }
@@ -228,3 +251,5 @@ export function useEvents(leagueId: string | number | null) {
 
   return { data, loading, err };
 }
+
+
