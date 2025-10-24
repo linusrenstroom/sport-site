@@ -72,3 +72,56 @@ export function filterEventsByDate(items: EventItem[], date: Date | null): Event
 
   return items.filter(ev => ev.startDate.startsWith(localDateStr));
 }
+
+
+//Funktion som formaterar en uppställning för ett lag
+export function groupLineupByFormation(
+  players: any[],
+  formation: string
+): { formation: string; grouped: { label: string; players: any[] }[] } {
+  if (!Array.isArray(players) || players.length === 0) {
+    return { formation, grouped: [] };
+  }
+
+  
+  const parts = formation
+    .split("-")
+    .map((n) => parseInt(n.trim(), 10))
+    .filter((n) => !isNaN(n));
+
+  
+  const goalkeeper = players.find(
+    (p) =>
+      p.position?.toLowerCase()?.includes("målvakt") ||
+      p.position?.toLowerCase()?.includes("goalkeeper") ||
+      p.position?.toLowerCase()?.includes("keeper")
+  );
+  const outfield = goalkeeper
+    ? players.filter((p) => p !== goalkeeper)
+    : players;
+
+  
+  const grouped: { label: string; players: any[] }[] = [];
+  if (goalkeeper) grouped.push({ label: "Målvakt", players: [goalkeeper] });
+
+  let idx = 0;
+  const lineLabels = ["Backar", "Mittfältare", "Anfallare"];
+
+  for (let i = 0; i < parts.length; i++) {
+    const count = parts[i];
+    const label = lineLabels[i] ?? `Lagdel ${i + 1}`;
+    const linePlayers = outfield.slice(idx, idx + count);
+    idx += count;
+    grouped.push({ label, players: linePlayers });
+  }
+
+  
+  if (idx < outfield.length) {
+    grouped.push({
+      label: "Övriga",
+      players: outfield.slice(idx),
+    });
+  }
+
+  return { formation, grouped };
+}

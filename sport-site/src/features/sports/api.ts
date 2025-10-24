@@ -211,8 +211,16 @@ export const SportsApi = {
   sendOffLeadersByLeague: (leagueId: string | number) =>
     fetchLeaders(leagueId, "send-off"),
 
-
-
+//Anrop som hämtar allt från endpointen /events/${eventid}
+eventById: async (eventId: string | number) => {
+    try {
+      const res = await api<any>(`/events/${eventId}?fields=all,odds`);
+      return res?.event ?? null;
+    } catch (err) {
+      console.error(`Fel vid hämtning av event ${eventId}:`, err);
+      return null;
+    }
+  },
 
 
 };
