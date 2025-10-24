@@ -1,8 +1,14 @@
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { useEvents, usePlayers } from "../hooks";
+import { useEvents, useLatestLineup, usePlayers } from "../hooks";
 import PlayerList from "../components/PlayerList";
-import { getEventsForTeam, getLatestFinished, getUpcomingEvents } from "../filters/useEventFilters";
+import Lineup from "../components/Lineup";
+import {
+  getEventsForTeam,
+  getLatestFinished,
+  getUpcomingEvents,
+  groupLineupByFormation,
+} from "../filters/useEventFilters";
 import EventList from "../components/EventList";
 
 type LocState = { teamName?: string; leagueId?: string | number };
@@ -11,33 +17,54 @@ export default function TeamPage() {
   const { teamId } = useParams();
   const loc = useLocation() as { state?: LocState };
   const leagueId = loc.state?.leagueId ?? null;
-  console.log(teamId);
 
+  console.log("✅ teamId:", teamId);
+
+  // 🔹 Hämta lineup (inkl formation)
+  const {
+    data: lineup = [],
+    formation,
+    loading: lineupLoading,
+    err: lineupErr,
+  } = useLatestLineup(teamId ?? null, leagueId);
+
+  console.log("🎯 Senaste lineup:", lineup);
+  console.log("📐 Formation:", formation);
+
+  // 🔹 Statistiktyp för spelare
   const [statType, setStatType] = useState<
     "point" | "assist" | "scoring" | "booking" | "send-off"
   >("point");
 
+  // 🔹 Spelarstatistik
   const { data: players, loading, err } = usePlayers(
     teamId ?? null,
     leagueId,
     statType
   );
 
-  //Hämtar här alla matcher i ligan för att sedan visa för specifikt lag
-  const {data: events, loading: eventsLoading, err: eventsErr} = useEvents(leagueId);
+  // 🔹 Matcher i ligan
+  const {
+    data: events,
+    loading: eventsLoading,
+    err: eventsErr,
+  } = useEvents(leagueId);
 
-
-  //Filtrering för att visa lagets matcher
+  // 🔹 Filtrera matcher för detta lag
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
-console.log("Matcher spelade för laget",teamEvents)
   const past5 = getLatestFinished(teamEvents, 5);
-  console.log("Senaste 5", past5);
-
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
-  console.log("Kommande 5", upcoming5);
-  console.log("Alla events:", events.map(ev => ev.id));
 
+  // 🔹 Om formation finns, gruppera lineup
+  let groupedLineup: {
+    formation: string;
+    grouped: { label: string; players: any[] }[];
+  } | null = null;
 
+  if (formation) {
+    groupedLineup = groupLineupByFormation(lineup, formation);
+    console.log("📊 Grupperad formation:", groupedLineup);
+  }
 
   const tabs = [
     { label: "Poäng", value: "point" },
@@ -49,17 +76,22 @@ console.log("Matcher spelade för laget",teamEvents)
 
   return (
     <div className="p-6">
+      {/* 🔙 Tillbaka */}
       <p className="mb-4">
-        <Link to="/" className="text-indigo-600 hover:text-indigo-800 transition-colors">
+        <Link
+          to="/"
+          className="text-indigo-600 hover:text-indigo-800 transition-colors"
+        >
           ← Tillbaka
         </Link>
       </p>
 
+      {/* 🏷 Lagets namn */}
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
         {loc.state?.teamName ?? "Lag"}
       </h2>
 
-      {/* Flikar */}
+      {/* 🧭 Flikar för statistiktyp */}
       <div className="flex gap-3 mb-5">
         {tabs.map((tab) => (
           <button
@@ -76,6 +108,7 @@ console.log("Matcher spelade för laget",teamEvents)
         ))}
       </div>
 
+      {/* Spelare med statistik */}
       <PlayerList
         players={players}
         statLabel={tabs.find((t) => t.value === statType)?.label ?? ""}
@@ -83,23 +116,33 @@ console.log("Matcher spelade för laget",teamEvents)
         error={err}
       />
 
-      <section className= "mt-10">
-        <h3 className = "text-xl font-bold mb-3">Senaste 5 matcher</h3>
+      {/*Senaste startelva för ett lag */}
+      <h3 className="text-lg font-semibold mt-8 mb-3">Senaste startelva</h3>
+      <Lineup
+        loading={lineupLoading}
+        error={lineupErr}
+        lineup={lineup}
+        groupedLineup={groupedLineup}
+      />
+
+      {/* Här visas de 5 senaste matcherna för ett lag och 5 kommande i sectionen under */}
+      <section className="mt-10">
+        <h3 className="text-xl font-bold mb-3">Senaste 5 matcher</h3>
         <EventList
-        items={past5}
-        loading={eventsLoading}
-        error={eventsErr}
-        leagueId={leagueId ?? undefined}
+          items={past5}
+          loading={eventsLoading}
+          error={eventsErr}
+          leagueId={leagueId ?? undefined}
         />
       </section>
 
       <section className="mt-10">
         <h3 className="text-xl font-bold mb-3">Kommande 5 matcher</h3>
         <EventList
-        items={upcoming5}
-        loading={eventsLoading}
-        error={eventsErr}
-        leagueId={leagueId ?? undefined}
+          items={upcoming5}
+          loading={eventsLoading}
+          error={eventsErr}
+          leagueId={leagueId ?? undefined}
         />
       </section>
     </div>
