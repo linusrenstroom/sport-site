@@ -44,3 +44,19 @@ export function getLatestFinished(
 ): EventItem[] {
   return items.filter(isFinished).sort(sortByStartDateDesc).slice(0, n);
 }
+
+export function getUpcomingEvents(items: EventItem[], n = 3): EventItem[] {
+  const now = Date.now();
+  return items
+  .filter((ev) => toDateMs(ev.startDate) > now)
+  .sort((a, b) => toDateMs(a.startDate) - toDateMs(b.startDate))
+  .slice(0, n);
+}
+
+export function getEventsForTeam(items: EventItem[], teamId: string | number): EventItem[] {
+  return items.filter(
+    (ev) =>
+      String(ev.homeTeam?.id) === String(teamId) ||
+    String(ev.visitingTeam?.id) === String(teamId)
+  );
+}

@@ -169,20 +169,17 @@ export function usePlayers(
       try {
         setLoading(true);
 
-        // 👇 Dynamiskt API-anrop baserat på typ
-        let allPlayers: Player[] = [];
-        if (type === "assist") {
-          allPlayers = await SportsApi.assistLeadersByLeague(leagueId);
-        } else if (type === "scoring") {
-          allPlayers = await SportsApi.goalLeadersByLeague(leagueId);
-        } else if (type === "booking"){
-          allPlayers = await SportsApi.bookingLeadersByLeague(leagueId);
-        }else if (type === "send-off"){
-          allPlayers = await SportsApi.sendOffLeadersByLeague(leagueId);
-        }
-         else {
-          allPlayers = await SportsApi.pointLeadersByLeague(leagueId);
-        }
+        const endpointMap = {
+          assist: SportsApi.assistLeadersByLeague,
+          scoring: SportsApi.goalLeadersByLeague,
+          booking: SportsApi.bookingLeadersByLeague,
+          "send-off": SportsApi.sendOffLeadersByLeague, 
+          point: SportsApi.pointLeadersByLeague,
+        };
+
+        // 🔍 Hämta rätt funktion utifrån 'type'
+        const fetchFn = endpointMap[type];
+        const allPlayers = await fetchFn(leagueId);
 
         if (!live) return;
 
