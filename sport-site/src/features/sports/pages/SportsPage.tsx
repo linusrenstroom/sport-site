@@ -30,8 +30,6 @@ export default function SportsPage() {
     <>
       {/* === Sidhuvudet === */}
       <header className={styles.topbar}>
-        {/* Sidtitel */}
-        <h1>SportStats (React)</h1>
 
         {/* Komponent som visar sportmenyn */}
         <SportMenu
