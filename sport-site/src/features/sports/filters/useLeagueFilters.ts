@@ -10,7 +10,7 @@ import type { League } from "../types/leagues";
  */
 export function useLeagueFilters(items: League[], showPlayoffs: boolean) {
   const [selectedMainLeague, setSelectedMainLeague] = useState<string>(""); // vald liga
-  const [selectedSeason, setSelectedSeason] = useState<string>("");         // valt år
+  const [selectedSeason, setSelectedSeason] = useState<string>(""); // valt år
 
   // Endast "Final|Kval" i din nuvarande kod – behåller denna (kan utökas vid behov)
   const playoffsRegex = /(Final|Kval)/i;
@@ -42,8 +42,8 @@ export function useLeagueFilters(items: League[], showPlayoffs: boolean) {
   }, [baseFiltered]);
 
   // 3) Tillgängliga säsonger
-  //    - Om en liga är vald: säsonger för den ligan
-  //    - Om ingen liga är vald: säsonger från alla ligor (→ så vi kan autovälja senaste)
+  // - Om en liga är vald: säsonger för den ligan
+  // - Om ingen liga är vald: säsonger från alla ligor (→ så vi kan autovälja senaste)
   const availableSeasons = useMemo(() => {
     const source = selectedMainLeague
       ? baseFiltered.filter((l) => l.name.startsWith(selectedMainLeague))
@@ -60,7 +60,7 @@ export function useLeagueFilters(items: League[], showPlayoffs: boolean) {
 
   // ✅ 4) Autovälj senaste säsongen om ingen vald
   useEffect(() => {
-    if (!selectedMainLeague && !selectedSeason &&availableSeasons.length > 0) {
+    if (!selectedMainLeague && !selectedSeason && availableSeasons.length > 0) {
       setSelectedSeason(availableSeasons[0]); // nyaste först
     }
   }, [availableSeasons, selectedMainLeague, selectedSeason]);
@@ -68,8 +68,9 @@ export function useLeagueFilters(items: League[], showPlayoffs: boolean) {
   // ✅ 5) Om vald liga byts och nuvarande säsong inte finns → välj närmast senaste
   useEffect(() => {
     if (
-      selectedMainLeague &&
-      selectedSeason &&
+      !selectedMainLeague &&
+      !selectedSeason &&
+      !showPlayoffs &&
       availableSeasons.length > 0 &&
       !availableSeasons.includes(selectedSeason)
     ) {
