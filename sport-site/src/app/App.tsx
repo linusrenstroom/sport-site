@@ -4,6 +4,7 @@ import TeamPage from "../features/sports/pages/TeamPage";
 import LeagueSchedulePage from "../features/sports/pages/LeagueSchedulePage";
 import { Header } from "../features/sports/components/Header";
 
+
 export default function App() {
   return (
     <div className="min-h-screen transition-colors duration-300 bg-gray-50 dark:bg-gray-900">

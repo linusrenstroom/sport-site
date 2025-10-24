@@ -19,4 +19,5 @@ export type EventItem = {
     name?: string;
     logos?: { small?: string };
   };
+  league?: { id: string | number; name: string }
 };

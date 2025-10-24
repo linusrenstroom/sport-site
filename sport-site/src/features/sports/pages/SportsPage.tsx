@@ -74,7 +74,9 @@ export default function SportsPage() {
           loading={events.loading}
           error={events.err}
           disabled={!selectedLeagueId}
-          leagueId={selectedLeagueId ?? undefined} />
+          leagueId={selectedLeagueId ?? undefined}
+        />
+
       </main>
     </>
   );

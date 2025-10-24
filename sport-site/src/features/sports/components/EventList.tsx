@@ -5,21 +5,23 @@ import type { EventItem } from "../types/event-item";
 import { formatEventDate} from "../filters/useEventFilters";
 
 type Props = {
-  items?: EventItem[];
-  loading?: boolean;
-  error?: Error | null;
-  disabled?: boolean;
-  leagueId?: string | number; // ⬅️ lägg till
+    items?: EventItem[];
+    loading?: boolean;
+    error?: Error | null;
+    disabled?: boolean;
+    leagueId?: string | number; // ⬅️ lägg till
+    league?: { id: string | number; name: string }
+
 };
 
 export default function EventList({
-  items = [],
-  loading = false,
-  error = null,
-  disabled = false,
-  leagueId, // ⬅️
+    items = [],
+    loading = false,
+    error = null,
+    disabled = false,
+    leagueId
 }: Props) {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
   if (disabled) return null;
   if (loading) return <p>Laddar matcher…</p>;
@@ -32,17 +34,21 @@ export default function EventList({
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-lg font-semibold">Senaste resultat</h3>
 
-        <button
-          type="button"
-          onClick={() => navigate(`/leagues/${leagueId}/schedule`)}
-          disabled={!leagueId}
-          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-disabled={!leagueId}
-          title={leagueId ? "Visa hela matchschemat" : "Välj en liga först"}
-        >
-          Visa hela schemat
-        </button>
-      </div>
+                <button
+                    type="button"
+                    onClick={() =>
+                        navigate(`/leagues/${leagueId}/schedule`, {
+                            state: { leagueId, leagueName: items[0]?.league?.name } // 👈 Skicka med liganamnet
+                        })
+                    }
+                    disabled={!leagueId}
+                    className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-disabled={!leagueId}
+                    title={leagueId ? "Visa hela matchschemat" : "Välj en liga först"}
+                >
+                    Visa hela schemat
+                </button>
+            </div>
 
       <ul className={styles.list}>
         {items.map((ev) => (
