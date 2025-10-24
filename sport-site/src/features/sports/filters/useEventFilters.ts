@@ -72,3 +72,16 @@ export function filterEventsByDate(items: EventItem[], date: Date | null): Event
 
   return items.filter(ev => ev.startDate.startsWith(localDateStr));
 }
+
+export function getLeagueDateRange(events: { startDate: string }[]) {
+  if (!events.length) return { first: null, last: null };
+
+  const sorted = [...events].sort(
+    (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+  );
+
+  const first = new Date(sorted[0].startDate);
+  const last = new Date(sorted[sorted.length - 1].startDate);
+
+  return { first, last };
+}

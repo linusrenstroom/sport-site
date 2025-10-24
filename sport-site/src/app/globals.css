@@ -205,3 +205,88 @@
 :root[data-theme='dark'] .hover\:text-blue-800:hover {
   color: #93c5fd !important;
 }
+
+.react-calendar {
+  border: none;
+  background: white;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 0.75rem;
+  font-family: system-ui, sans-serif;
+}
+
+.react-calendar__navigation button {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* gör navigationens label oklickbar */
+.react-calendar__navigation__label {
+  pointer-events: none;
+  cursor: default;
+}
+
+.react-calendar__tile {
+  padding: 0.6rem 0.2rem;
+  border-radius: 0.5rem;
+}
+
+/* Datum med matcher */
+.react-calendar__tile.has-match {
+  background-color: #dcfce7; /* ljusgrön */
+  color: #166534;
+  font-weight: 600;
+}
+
+/* Datum utan matcher */
+.react-calendar__tile.no-match {
+  opacity: 0.4;
+  color: #9ca3af;
+}
+
+/* Vald dag */
+.react-calendar__tile--active {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  font-weight: 600;
+}
+
+:root[data-theme='dark'] .react-calendar {
+  background-color: #1e293b !important; /* mörkgrå bakgrund */
+  color: #f9fafb !important;
+}
+
+:root[data-theme='dark'] .react-calendar__navigation button {
+  color: #f9fafb !important; /* ljus text för pilar */
+}
+
+:root[data-theme='dark'] .react-calendar__navigation__label {
+  color: #f9fafb !important; /* gör rubriken synlig */
+}
+
+:root[data-theme='dark'] .react-calendar__tile {
+  color: #f9fafb !important;
+  background-color: #1e293b !important;
+}
+
+:root[data-theme='dark'] .react-calendar__tile.has-match {
+  background-color: #14532d !important; /* mörkgrön ton */
+  color: #bbf7d0 !important;
+}
+
+:root[data-theme='dark'] .react-calendar__tile--active {
+  background-color: #2563eb !important;
+  color: white !important;
+}
+
+/* Gäller både light och dark – gör disabled-label neutral */
+.react-calendar__navigation button:disabled {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Dark mode: se till att disabled-label matchar mörk bakgrund */
+:root[data-theme='dark'] .react-calendar__navigation button:disabled {
+  background-color: #1e293b !important; /* samma som kalenderbakgrunden */
+  color: #f9fafb !important;
+}
