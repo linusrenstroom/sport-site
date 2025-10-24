@@ -15,11 +15,11 @@ export default function PlayerList({ players, statLabel, loading, error }: Props
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full border border-gray-300 rounded-lg">
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="text-left px-3 py-2">Spelare</th>
-            <th className="text-left px-3 py-2">Matcher</th>
-            <th className="text-left px-3 py-2">{statLabel}</th>
+        <thead className="sticky top-0 z-10 ">
+          <tr className="bg-grey-100 [data-theme=dark]:bg-slate-800">
+            <th className="text-left px-3 py-2 [data-theme-dark]:text-slate-100">Spelare</th>
+            <th className="text-left px-3 py-2 [data-theme-dark]:text-slate-100">Matcher</th>
+            <th className="text-left px-3 py-2 [data-theme-dark]:text-slate-100">{statLabel}</th>
           </tr>
         </thead>
         <tbody>

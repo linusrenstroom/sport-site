@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLeagues, useSports, useTeams, useEvents } from "../hooks";
 import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
-import LeagueList from "../components/LeagueList";
+import CompactLeaguePicker from "../components/CompactLeaguePicker";
 import TeamList from "../components/TeamList";
 import EventList from "../components/EventList";
 import type { League } from "../types/leagues"
@@ -16,7 +16,7 @@ export default function SportsPage() {
   // === Lokala statevariabler ===
   // Här sparas ID:t för den valda sporten och den valda ligan.
   // När användaren väljer något i menyerna uppdateras dessa.
-  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(10);
+  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
 
   // === Hooks för att hämta data ===
@@ -48,36 +48,35 @@ export default function SportsPage() {
 
       {/* === Huvudinnehållet === */}
       <main className={styles.layout}>
-        {/* === Kolumn 1: Ligalistan === */}
-        <LeagueList
-          items={leagues.data ?? []}              // Listan med ligor (tom lista om null)
-          loading={leagues.loading}               // True medan ligor laddas
-          error={leagues.err}                     // Eventuellt fel vid hämtning
-          selectedLeagueIdIn={selectedLeagueId ?? ""} // Vilken liga som är vald
-          onChangeOut={(id) => {                  // När användaren klickar på en liga
-            setSelectedLeagueId(id);              // Uppdatera vald liga
-          }}
-          disabled={!selectedSportId}             // Inaktiv tills en sport är vald
-        />
+  {/* Vänster kolumn: filter + senaste resultat */}
+  <div className={styles.stack}>
+    <CompactLeaguePicker
+      items={leagues.data ?? []}
+      loading={leagues.loading}
+      error={leagues.err}
+      selectedLeagueIdIn={selectedLeagueId ?? null}
+      onSelect={(id) => setSelectedLeagueId(id)}
+      showPlayoffsToggle={true}
+    />
 
-        {/* === Kolumn 2: Laglistan === */}
-        <TeamList
-          items={teams.data ?? []}                // Listan med lag (tom lista om null)
-          loading={teams.loading}                 // True medan lagen laddas
-          error={teams.err}                       // Eventuellt fel vid hämtning
-          disabled={!selectedLeagueId}
-          leagueId={selectedLeagueId ?? undefined}            // Inaktiv tills en liga är vald
-        />
+    <EventList
+      items={events.data ?? []}
+      loading={events.loading}
+      error={events.err}
+      disabled={!selectedLeagueId}
+      leagueId={selectedLeagueId ?? undefined}
+    />
+  </div>
 
-        <EventList
-          items={events.data ?? []}
-          loading={events.loading}
-          error={events.err}
-          disabled={!selectedLeagueId}
-          leagueId={selectedLeagueId ?? undefined}
-        />
-
-      </main>
+  {/* Höger kolumn: lag/tabell */}
+  <TeamList
+    items={teams.data ?? []}
+    loading={teams.loading}
+    error={teams.err}
+    disabled={!selectedLeagueId}
+    leagueId={selectedLeagueId ?? undefined}
+  />
+</main>
     </>
   );
 }
