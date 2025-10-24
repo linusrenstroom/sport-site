@@ -35,6 +35,7 @@ console.log("Matcher spelade för laget",teamEvents)
 
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
   console.log("Kommande 5", upcoming5);
+  console.log("Alla events:", events.map(ev => ev.id));
 
 
 
