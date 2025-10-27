@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"; // 🧩 lade till useEffect
 import { useNavigate } from "react-router-dom";
-import type { Team } from "../types/teams";
+import type { Team } from "../../types/teams";
 
 type TeamListProps = {
   items?: Team[];

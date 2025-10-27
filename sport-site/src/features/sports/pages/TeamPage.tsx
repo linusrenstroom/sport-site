@@ -1,7 +1,7 @@
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useEvents, useLatestLineup, usePlayers } from "../hooks";
-import PlayerList from "../components/PlayerList";
+import PlayerList from "../components/lists/PlayerList";
 import Lineup from "../components/Lineup";
 import {
   getEventsForTeam,
@@ -9,7 +9,7 @@ import {
   getUpcomingEvents,
   groupLineupByFormation,
 } from "../filters/useEventFilters";
-import EventList from "../components/EventList";
+import EventList from "../components/lists/EventList";
 
 type LocState = {
   teamId?: string | number;

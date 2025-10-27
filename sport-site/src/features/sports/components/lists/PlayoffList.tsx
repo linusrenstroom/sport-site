@@ -1,5 +1,5 @@
-import type { GroupedMatchData } from "../types/grouped-match-data";
-import { formatEventDate } from "../filters/useEventFilters";
+import type { GroupedMatchData } from "../../types/grouped-match-data";
+import { formatEventDate } from "../../filters/useEventFilters";
 
 type Props = {
   groupedItems?: GroupedMatchData[];

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useLeagueFilters } from "../filters/useLeagueFilters";
-import styles from "./ListPanel.module.css";
-import type { League } from "../types/leagues";
+import { useLeagueFilters } from "../../filters/useLeagueFilters";
+import styles from "../ListPanel.module.css";
+import type { League } from "../../types/leagues";
 
 type Props = {
   items: League[];

@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./ListPanel.module.css";
-import type { EventItem } from "../types/event-item";
-import { formatEventDate } from "../filters/useEventFilters";
- 
+import type { EventItem } from "../../types/event-item";
+import { formatEventDate } from "../../filters/useEventFilters";
+
 
 type Props = {
   items?: EventItem[];
@@ -41,7 +41,11 @@ console.log("kommande från eventlist", items);
           type="button"
           onClick={() =>
             navigate(`/leagues/${leagueId}/schedule`, {
-              state: { leagueId, leagueName: items[0]?.league?.name },
+              state: {
+                from: "sports", // 👈 bra att ange var du kom ifrån
+                leagueId,
+                leagueName: items[0]?.league?.name ?? "Okänd liga",
+              },
             })
           }
           disabled={!leagueId}
