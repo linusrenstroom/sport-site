@@ -1,5 +1,5 @@
 // src/features/sports/pages/SportsPage.tsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   useAllTeams,
   useLeagues,
@@ -18,6 +18,8 @@ import type { Sport } from "../types/sports";
 import type { Team } from "../types/teams";
 import type { EventItem } from "../types/event-item";
 import type { DataHook } from "../types/datahook";
+import { getLatestFinished } from "../filters/useEventFilters";
+import { useLocation } from "react-router-dom";
 import { groupPlayoffEvents } from "../filters/useEventFilters";
 
 
@@ -32,6 +34,31 @@ function seasonWeight(s?: string) {
 }
 
 export default function SportsPage() {
+  const loc = useLocation() as { state?: { leagueId?: string | number; sportId?: string | number } };
+
+  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(
+    loc.state?.sportId ?? 1
+  );
+  const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(
+    loc.state?.leagueId ?? null
+  );
+
+  
+  useEffect(() => {
+    if (loc.state?.sportId) {
+      setSelectedSportId(loc.state.sportId);
+    }
+    if (loc.state?.leagueId) {
+      setSelectedLeagueId(loc.state.leagueId);
+    }
+  }, [loc.state]);
+
+  const sports: DataHook<Sport> = useSports();
+  const leagues: DataHook<League> = useLeagues(selectedSportId);
+  const teams: DataHook<Team> = useTeams(selectedLeagueId);
+  const events: DataHook<EventItem> = useEvents(selectedLeagueId);
+
+  const past3 = getLatestFinished(events.data ?? [], 3);
   const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -142,6 +169,23 @@ export default function SportsPage() {
       </header>
 
       <main className={styles.layout}>
+        <div className={styles.stack}>
+          <CompactLeaguePicker
+            items={leagues.data ?? []}
+            loading={leagues.loading}
+            error={leagues.err}
+            selectedLeagueIdIn={selectedLeagueId ?? null}
+            onSelect={(id) => setSelectedLeagueId(id)}
+            showPlayoffsToggle={true}
+          />
+          <EventList
+            items={past3}
+            loading={events.loading}
+            error={events.err}
+            disabled={!selectedLeagueId}
+            leagueId={selectedLeagueId ?? undefined}
+          />
+        </div>
                     <div className={styles.stack}>
                 <CompactLeaguePicker
                   items={leagues.data ?? []}
@@ -194,6 +238,15 @@ export default function SportsPage() {
             leagueId={selectedLeagueId ?? undefined}
           />
         )}
+      </main>
+        <TeamList
+          items={teams.data ?? []}
+          loading={teams.loading}
+          error={teams.err}
+          disabled={!selectedLeagueId}
+          leagueId={selectedLeagueId ?? undefined}
+          sportId={selectedSportId ?? undefined}
+        />
       </main>
     </>
   );

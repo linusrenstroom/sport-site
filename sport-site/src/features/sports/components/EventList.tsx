@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./ListPanel.module.css";
 import type { EventItem } from "../types/event-item";
-import { formatEventDate, getLatestFinished } from "../filters/useEventFilters";
+import { formatEventDate } from "../filters/useEventFilters";
  
 
 type Props = {
@@ -21,16 +21,14 @@ export default function EventList({
   leagueId,
 }: Props) {
   const navigate = useNavigate();
-
+console.log("kommande från eventlist", items);
   if (disabled) return null;
   if (loading) return <p>Laddar matcher…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
   if (!items.length) return <p>Inga matcher.</p>;
 
   // 🧩 Här filtrerar vi ut de 3 senaste avslutade matcherna
-  const latestFinished = getLatestFinished(items, 3);
 
-  if (!latestFinished.length) return <p>Inga avslutade matcher ännu.</p>;
 
   return (
     <section
@@ -56,7 +54,7 @@ export default function EventList({
       </div>
 
       <ul className={styles.list}>
-        {latestFinished.map((ev) => (
+        {items.map((ev) => (
           <li key={ev.id}>
             <button type="button" className={styles.row}>
               <span className={styles.name}>

@@ -9,6 +9,7 @@ type TeamListProps = {
   disabled?: boolean;
   leagueId?: string | number;
   searchQuery?: string; // 🧩 nytt — används för att visa feedback när man söker
+  sportId?: string | number;
 };
 
 export default function TeamList({
@@ -18,6 +19,7 @@ export default function TeamList({
   disabled = false,
   leagueId,
   searchQuery = "", // 🧩 nytt defaultvärde
+  sportId,
 }: TeamListProps) {
   const navigate = useNavigate();
   const [bgUrl, setBgUrl] = useState<string | null>(null);
@@ -79,7 +81,7 @@ export default function TeamList({
                   type="button"
                   onClick={() =>
                     navigate(`/teams/${t.id}`, {
-                      state: { teamName: t.name, leagueId },
+                      state: { teamName: t.name, leagueId, sportId},
                     })
                   }
                   onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
@@ -138,7 +140,7 @@ export default function TeamList({
                 type="button"
                 onClick={() =>
                   navigate(`/teams/${t.id}`, {
-                    state: { teamName: t.name, leagueId },
+                    state: { teamName: t.name, leagueId, sportId },
                   })
                 }
                 onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
