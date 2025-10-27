@@ -9,9 +9,9 @@ type Props = {
   error?: Error | null;
   onSelect?: (leagueId: League["id"]) => void;
   selectedLeagueIdIn?: League["id"] | null;
-  showPlayoffsToggle?: boolean;
-  /** Hur många snabbval visas innan "Visa alla" */
-  maxVisible?: number; // default 3 (som du hade)
+  showPlayoffs: boolean;            // 👈 får värde utifrån
+  onTogglePlayoffs: (value: boolean) => void;
+  maxVisible?: number;
 };
 
 export default function CompactLeaguePicker({
@@ -20,10 +20,10 @@ export default function CompactLeaguePicker({
   error = null,
   onSelect,
   selectedLeagueIdIn = null,
-  showPlayoffsToggle = false,
+  showPlayoffs,
+  onTogglePlayoffs,
   maxVisible = 3,
 }: Props) {
-  const [showPlayoffs, setShowPlayoffs] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
   const {
@@ -47,25 +47,15 @@ export default function CompactLeaguePicker({
     [showAll, filteredItems, maxVisible]
   );
 
-  // Handlers för filterändringar
+  // Filterändringar
   const handleLeagueChange = (v: string) => {
     setSelectedMainLeague(v);
-    // Om "Alla" (tomt) → nollställ säsong så att alla säsonger/slutspel visas
     if (v === "") setSelectedSeason("");
-    // Rimligt UX: när liga byts, börja med kompakt lista
     setShowAll(false);
   };
 
   const handleSeasonChange = (v: string) => {
     setSelectedSeason(v);
-    // Byter säsong → visa kompakt lista igen
-    setShowAll(false);
-  };
-
-  const handleTogglePlayoffs = () => {
-    setShowPlayoffs((p) => !p);
-    // Slå på/av slutspel → visa alla säsonger initialt
-    setSelectedSeason("");
     setShowAll(false);
   };
 
@@ -73,7 +63,6 @@ export default function CompactLeaguePicker({
     onSelect?.(leagueId);
   };
 
-  // UI states
   if (loading) return <p>Laddar ligor…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
   if (!items.length) return <p>Inga ligor.</p>;
@@ -81,7 +70,7 @@ export default function CompactLeaguePicker({
   const showToggleButton = filteredItems.length > maxVisible;
 
   return (
-    <section className="p-4 border border-gray-200 rounded-2xl bg-white shadow-sm">
+    <section className="p-4 border border-gray-200 rounded-2xl bg-white shadow-sm dark:bg-gray-800 dark:border-gray-600">
       <h3 className="text-lg font-semibold mb-3">Ligor och säsonger</h3>
 
       {/* Filterraden */}
@@ -92,7 +81,7 @@ export default function CompactLeaguePicker({
           <select
             value={selectedMainLeague}
             onChange={(e) => handleLeagueChange(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-lg"
+            className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
           >
             <option value="">Alla</option>
             {uniqueLeagues.map((name) => (
@@ -109,7 +98,7 @@ export default function CompactLeaguePicker({
           <select
             value={selectedSeason}
             onChange={(e) => handleSeasonChange(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-lg"
+            className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
             disabled={availableSeasons.length === 0}
           >
             <option value="">Alla</option>
@@ -121,21 +110,19 @@ export default function CompactLeaguePicker({
           </select>
         </div>
 
-        {/* Slutspel/kval – längst till höger */}
-        {showPlayoffsToggle && (
-          <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
-            <input
-              id="slutspel"
-              type="checkbox"
-              checked={showPlayoffs}
-              onChange={handleTogglePlayoffs}
-              className="h-4 w-4"
-            />
-            <label htmlFor="slutspel" className="text-sm whitespace-nowrap">
-              Visa slutspel/kval
-            </label>
-          </div>
-        )}
+        {/* Slutspel/kval */}
+        <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
+          <input
+            id="slutspel"
+            type="checkbox"
+            checked={showPlayoffs}
+            onChange={(e) => onTogglePlayoffs(e.target.checked)}
+            className="h-4 w-4"
+          />
+          <label htmlFor="slutspel" className="text-sm whitespace-nowrap">
+            Visa slutspel/kval
+          </label>
+        </div>
       </div>
 
       {/* Snabbval */}
@@ -166,7 +153,6 @@ export default function CompactLeaguePicker({
   );
 }
 
-/** Liten, testbar subkomponent för snabbvalsknapparna */
 function QuickLeagueButtons({
   list,
   selectedLeagueIdIn,
@@ -182,7 +168,7 @@ function QuickLeagueButtons({
         const active = l.id === selectedLeagueIdIn;
         const cls = active
           ? "bg-indigo-600 text-white border-indigo-600"
-          : "bg-white hover:bg-gray-50 border-gray-300";
+          : "bg-white hover:bg-gray-50 border-gray-300 dark:bg-gray-700 dark:border-gray-500";
         return (
           <button
             key={l.id}
