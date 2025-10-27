@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLeagues, useSports, useTeams, useEvents } from "../hooks";
 import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
@@ -10,71 +10,79 @@ import type { Sport } from "../types/sports"
 import type { Team } from "../types/teams"
 import type { EventItem } from "../types/event-item"
 import type { DataHook } from "../types/datahook";
+import { getLatestFinished } from "../filters/useEventFilters";
+import { useLocation } from "react-router-dom";
 
-// === Huvudkomponenten för sidan ===
 export default function SportsPage() {
-  // === Lokala statevariabler ===
-  // Här sparas ID:t för den valda sporten och den valda ligan.
-  // När användaren väljer något i menyerna uppdateras dessa.
-  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
-  const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
+  const loc = useLocation() as { state?: { leagueId?: string | number; sportId?: string | number } };
 
-  // === Hooks för att hämta data ===
-  // Varje hook hämtar data från API:t (eller mock-data) baserat på vald sport/ liga.
-  const sports: DataHook<Sport> = useSports();                 // Hämtar alla sporter
-  const leagues: DataHook<League> = useLeagues(selectedSportId); // Hämtar ligor för vald sport
-  const teams: DataHook<Team> = useTeams(selectedLeagueId);      // Hämtar lag för vald liga
-  const events: DataHook<EventItem> = useEvents(selectedLeagueId)
+  const [selectedSportId, setSelectedSportId] = useState<string | number | null>(
+    loc.state?.sportId ?? 1
+  );
+  const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(
+    loc.state?.leagueId ?? null
+  );
+
+  
+  useEffect(() => {
+    if (loc.state?.sportId) {
+      setSelectedSportId(loc.state.sportId);
+    }
+    if (loc.state?.leagueId) {
+      setSelectedLeagueId(loc.state.leagueId);
+    }
+  }, [loc.state]);
+
+  const sports: DataHook<Sport> = useSports();
+  const leagues: DataHook<League> = useLeagues(selectedSportId);
+  const teams: DataHook<Team> = useTeams(selectedLeagueId);
+  const events: DataHook<EventItem> = useEvents(selectedLeagueId);
+
+  const past3 = getLatestFinished(events.data ?? [], 3);
 
   return (
     <>
-      {/* === Sidhuvudet === */}
       <header className={styles.topbar}>
-
-        {/* Komponent som visar sportmenyn */}
         <SportMenu
-          items={sports.data ?? []}               // Listan med sporter. Om null används tom lista.
-          loading={sports.loading}                // True medan sporterna laddas.
-          error={sports.err}                      // Eventuellt fel från API.
-          selectedSportIdIn={selectedSportId ?? ""} // Vilken sport som är vald just nu.
-          onChangeOut={(id) => {                  // Callback när användaren väljer ny sport.
-            setSelectedSportId(id);               // Uppdatera vald sport.
-            setSelectedLeagueId(null);            // Nollställ vald liga (eftersom sporten ändrats).
+          items={sports.data ?? []}
+          loading={sports.loading}
+          error={sports.err}
+          selectedSportIdIn={selectedSportId ?? ""}
+          onChangeOut={(id) => {
+            setSelectedSportId(id);
+            setSelectedLeagueId(null);
           }}
         />
       </header>
 
-      {/* === Huvudinnehållet === */}
       <main className={styles.layout}>
-  {/* Vänster kolumn: filter + senaste resultat */}
-  <div className={styles.stack}>
-    <CompactLeaguePicker
-      items={leagues.data ?? []}
-      loading={leagues.loading}
-      error={leagues.err}
-      selectedLeagueIdIn={selectedLeagueId ?? null}
-      onSelect={(id) => setSelectedLeagueId(id)}
-      showPlayoffsToggle={true}
-    />
+        <div className={styles.stack}>
+          <CompactLeaguePicker
+            items={leagues.data ?? []}
+            loading={leagues.loading}
+            error={leagues.err}
+            selectedLeagueIdIn={selectedLeagueId ?? null}
+            onSelect={(id) => setSelectedLeagueId(id)}
+            showPlayoffsToggle={true}
+          />
+          <EventList
+            items={past3}
+            loading={events.loading}
+            error={events.err}
+            disabled={!selectedLeagueId}
+            leagueId={selectedLeagueId ?? undefined}
+          />
+        </div>
 
-    <EventList
-      items={events.data ?? []}
-      loading={events.loading}
-      error={events.err}
-      disabled={!selectedLeagueId}
-      leagueId={selectedLeagueId ?? undefined}
-    />
-  </div>
-
-  {/* Höger kolumn: lag/tabell */}
-  <TeamList
-    items={teams.data ?? []}
-    loading={teams.loading}
-    error={teams.err}
-    disabled={!selectedLeagueId}
-    leagueId={selectedLeagueId ?? undefined}
-  />
-</main>
+        <TeamList
+          items={teams.data ?? []}
+          loading={teams.loading}
+          error={teams.err}
+          disabled={!selectedLeagueId}
+          leagueId={selectedLeagueId ?? undefined}
+          sportId={selectedSportId ?? undefined}
+        />
+      </main>
     </>
   );
 }

@@ -23,6 +23,7 @@ type TeamListProps = {
   error?: Error | null;
   disabled?: boolean;
   leagueId?: string | number;
+  sportId?: string | number;
 };
 
 export default function TeamList({
@@ -31,6 +32,7 @@ export default function TeamList({
   error = null,
   disabled = false,
   leagueId,
+  sportId,
 }: TeamListProps) {
   const navigate = useNavigate();
   const [bgUrl, setBgUrl] = useState<string | null>(null);
@@ -79,7 +81,7 @@ export default function TeamList({
                   type="button"
                   onClick={() =>
                     navigate(`/teams/${t.id}`, {
-                      state: { teamName: t.name, leagueId },
+                      state: { teamName: t.name, leagueId, sportId},
                     })
                   }
                   onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
@@ -146,7 +148,7 @@ export default function TeamList({
                 type="button"
                 onClick={() =>
                   navigate(`/teams/${t.id}`, {
-                    state: { teamName: t.name, leagueId },
+                    state: { teamName: t.name, leagueId, sportId },
                   })
                 }
                 onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
