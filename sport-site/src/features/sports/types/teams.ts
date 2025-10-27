@@ -13,4 +13,7 @@ export type Team = {
   won?: string | number;
   draw?: string | number;
   loss?: string | number;
+  sportName?: string | number;
+  gender?: string;
+  seasonName?: string;
 };

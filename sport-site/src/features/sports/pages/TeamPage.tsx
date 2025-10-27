@@ -14,10 +14,8 @@ import EventList from "../components/lists/EventList";
 type LocState = {
   teamId?: string | number;
   teamName?: string;
-  
-  leagueId?: string | number
-   sportId?: string | number;
-  ;
+  leagueId?: string | number;
+  sportId?: string | number;
   leagueName?: string;
   sportName?: string;
   gender?: string;
@@ -32,39 +30,51 @@ export default function TeamPage() {
   const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
 
-  
   const [mainTab, setMainTab] = useState<"playerStats" | "team">("playerStats");
-
-  
   const [subTab, setSubTab] = useState<
-    "point" | "assist" | "scoring" | "booking" | "send-off" |
-    "upcoming" | "team-stats" | "lineup" |"past5"
+    | "point"
+    | "assist"
+    | "scoring"
+    | "booking"
+    | "send-off"
+    | "upcoming"
+    | "team-stats"
+    | "lineup"
+    | "past5"
   >("point");
 
   // 🔹 Hooks
-  const { data: lineup = [], formation, loading: lineupLoading, err: lineupErr } =
-    useLatestLineup(teamId ?? null, leagueId);
-  const { data: events, loading: eventsLoading, err: eventsErr } = useEvents(leagueId);
+  const {
+    data: lineup = [],
+    formation,
+    loading: lineupLoading,
+    err: lineupErr,
+  } = useLatestLineup(teamId ?? null, leagueId);
+  const {
+    data: events,
+    loading: eventsLoading,
+    err: eventsErr,
+  } = useEvents(leagueId);
 
   const isStatsTab =
-  mainTab === "playerStats" &&
-  ["point", "assist", "scoring", "booking", "send-off"].includes(subTab);
+    mainTab === "playerStats" &&
+    ["point", "assist", "scoring", "booking", "send-off"].includes(subTab);
 
-const playersHook = usePlayers(
-  teamId ?? null,
-  leagueId,
-  isStatsTab ? (subTab as any) : "point"
-);
+  const playersHook = usePlayers(
+    teamId ?? null,
+    leagueId,
+    isStatsTab ? (subTab as any) : "point"
+  );
 
-const { data: players, loading, err } = isStatsTab
-  ? playersHook
-  : { data: [], loading: false, err: null };
+  const { data: players, loading, err } = isStatsTab
+    ? playersHook
+    : { data: [], loading: false, err: null };
 
   // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
   const past5 = getLatestFinished(teamEvents, 5);
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
-console.log("kommande matcher",upcoming5);
+
   // 🔹 Formation
   const groupedLineup = formation
     ? groupLineupByFormation(lineup, formation)
@@ -90,13 +100,14 @@ console.log("kommande matcher",upcoming5);
       {/* 🔙 Tillbaka */}
       <div className="mb-6">
         <Link
-         to="/"
-  state={{ leagueId: loc.state?.leagueId,
-    sportId: loc.state?.sportId,
-   }}  
-  className="text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
->
-  ← Tillbaka
+          to="/"
+          state={{
+            leagueId: loc.state?.leagueId,
+            sportId: loc.state?.sportId,
+          }}
+          className="text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+        >
+          ← Tillbaka
         </Link>
       </div>
 
@@ -110,8 +121,7 @@ console.log("kommande matcher",upcoming5);
           />
         )}
         <div>
-          {/* 🏷 Lagets namn */}
-      <h2 className="text-2xl font-bold text-gray-800">
+          <h2 className="text-2xl font-bold text-gray-800">
             {loc.state?.teamName ?? "Lag"}
           </h2>
           <p className="text-sm text-gray-500">
@@ -131,14 +141,6 @@ console.log("kommande matcher",upcoming5);
         </div>
       </div>
 
-      {/* === 🧭 Flikar === för statistiktyp */}
-      <div className="flex gap-3 mb-5">
-        {tabs.map((tab) => (
-      {/* 🏷 Lagnamn */}
-      <h2 className="text-2xl font-bold text-gray-800 mb-4">
-        {loc.state?.teamName ?? "Lag"}
-      </h2>
-
       {/* 🧭 HUVUDFLIKAR */}
       <div className="sticky top-0 z-20 bg-white pb-2 border-b border-gray-200 mb-6">
         <div className="flex gap-3">
@@ -150,7 +152,9 @@ console.log("kommande matcher",upcoming5);
               key={tab.value}
               onClick={() => {
                 setMainTab(tab.value as typeof mainTab);
-                setSubTab(tab.value === "playertats" ? "point" : "upcoming");
+                setSubTab(
+                  tab.value === "playerStats" ? "point" : "upcoming"
+                );
               }}
               className={`relative px-5 py-2 rounded-md text-sm font-semibold transition-colors duration-200
                 ${
@@ -205,7 +209,6 @@ console.log("kommande matcher",upcoming5);
             <>
               <h3 className="text-xl font-semibold mb-3">Kommande matcher</h3>
               <EventList
-              
                 items={upcoming5}
                 loading={eventsLoading}
                 error={eventsErr}
@@ -213,9 +216,12 @@ console.log("kommande matcher",upcoming5);
               />
             </>
           )}
+
           {subTab === "past5" && (
             <>
-              <h3 className="text-xl font-semibold mb-3">Senast 5 spelade matcher</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Senast 5 spelade matcher
+              </h3>
               <EventList
                 items={past5}
                 loading={eventsLoading}
@@ -229,7 +235,6 @@ console.log("kommande matcher",upcoming5);
             <>
               <h3 className="text-xl font-semibold mb-3">Truppstatistik</h3>
               <EventList
-              
                 items={upcoming5}
                 loading={eventsLoading}
                 error={eventsErr}

@@ -9,7 +9,7 @@ import type { GameEvent } from "./types/game-event";
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
-import type { Player } from "./types/players";
+
 
 type TeamWithMeta = Team & {
   leagueName?: string;

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import styles from "./ListPanel.module.css";
+import styles from "../ListPanel.module.css";
 import type { EventItem } from "../../types/event-item";
 import { formatEventDate } from "../../filters/useEventFilters";
 
