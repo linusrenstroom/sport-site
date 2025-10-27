@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "./SportMenu.module.css"; 
+import styles from "../SportMenu.module.css"; 
 // Importerar CSS-modulen som innehåller styling för sportmenyn (t.ex. knappar, aktiv färg, layout).
 
 // === Typdefinition för en sport ===

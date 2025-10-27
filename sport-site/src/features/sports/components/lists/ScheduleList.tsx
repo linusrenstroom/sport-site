@@ -1,6 +1,7 @@
-import { useLocation } from "react-router-dom";
-import type { EventItem } from "../types/event-item";
-import { formatEventDate } from "../filters/useEventFilters";
+// src/features/sports/components/ScheduleList.tsx
+import { useLocation, useNavigate } from "react-router-dom";
+import type { EventItem } from "../../types/event-item";
+import { formatEventDate } from "../../filters/useEventFilters";
 
 type Props = {
   items?: EventItem[];
@@ -20,6 +21,9 @@ export default function ScheduleList({
   date,
 }: Props) {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Hämta ev. skickad liga-info
   const leagueName = (location.state as any)?.leagueName ?? null;
 
   if (disabled) return null;
@@ -34,7 +38,9 @@ export default function ScheduleList({
         {leagueName ? (
           <span className="font-normal text-gray-600">· {leagueName}</span>
         ) : leagueId != null ? (
-          <span className="font-normal text-gray-600">· liga {String(leagueId)}</span>
+          <span className="font-normal text-gray-600">
+            · liga {String(leagueId)}
+          </span>
         ) : null}
       </h3>
 
@@ -59,7 +65,18 @@ export default function ScheduleList({
           return (
             <li
               key={ev.id}
-              className="border rounded-xl p-4 shadow-sm hover:shadow-md transition bg-white"
+              // 👇 Navigera till matchfakta-sidan med extra "from" info
+              onClick={() =>
+                navigate(`/events/${ev.id}/matchfacts`, {
+                  state: {
+                    eventId: ev.id,
+                    leagueName: leagueName ?? ev.league?.name,
+                    leagueId,
+                    from: "schedule", // 👈 viktigt för tillbaka-knappen
+                  },
+                })
+              }
+              className="border rounded-xl p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer hover:bg-gray-50 active:scale-[0.99]"
             >
               {/* Datum och status */}
               <div className="flex items-center justify-between mb-2">

@@ -3,6 +3,7 @@ import SportsPage from "../features/sports/pages/SportsPage";
 import TeamPage from "../features/sports/pages/TeamPage";
 import LeagueSchedulePage from "../features/sports/pages/LeagueSchedulePage";
 import { Header } from "../features/sports/components/Header";
+import GameEventPage from "../features/sports/pages/GameEventPage";
 
 
 export default function App() {
@@ -20,6 +21,14 @@ export default function App() {
             path="/leagues/:leagueId/schedule"
             element={<LeagueSchedulePage />}
           />
+          <Route path="events/:eventId/matchfacts"
+          element={<GameEventPage />}
+          />
+
+          <Route path="sports"
+          element={<SportsPage />}/>
+
+          
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -5,6 +5,7 @@ import type { Sport } from "./types/sports"
 import type { Team } from "./types/teams"
 import type { EventItem } from "./types/event-item"
 import type {Player} from "./types/players"
+import type { GameEvent } from "./types/game-event";
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
@@ -377,3 +378,48 @@ export function useLatestLineup(
 
   return { data, formation, loading, err };
 }
+
+//Returnerar matchfakta och returnerar typen GameEvent
+export function useGameEventById(eventId: string | number | null) {
+  const [data, setData] = useState<GameEvent | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let live = true;
+
+    if (!eventId) {
+      setData(null);
+      setErr(null);
+      setLoading(false);
+      return;
+    }
+
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await SportsApi.eventById(eventId); // 👈 samma API-anrop som i din gamla hook
+
+        if (!live) return;
+
+        // Ibland ligger data inuti "data" beroende på API: t.ex. { data: {...} }
+        const payload: GameEvent =
+          (res?.data as GameEvent) ?? (res as GameEvent);
+
+        setData(payload);
+      } catch (e) {
+        if (live) setErr(e as Error);
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+
+    return () => {
+      live = false;
+    };
+  }, [eventId]);
+
+  return { data, loading, err };
+}
+
+

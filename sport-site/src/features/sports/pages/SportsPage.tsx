@@ -1,12 +1,12 @@
 // src/features/sports/pages/SportsPage.tsx
 import { useState } from "react";
 import { useLeagues, useSports, useTeams, useEvents } from "../hooks";
-import SportMenu from "../components/SportMenu";
+import SportMenu from "../components/menus/SportMenu";
 import styles from "./SportsPage.module.css";
 import CompactLeaguePicker from "../components/CompactLeaguePicker";
-import TeamList from "../components/TeamList";
-import EventList from "../components/EventList";
-import PlayoffList from "../components/PlayoffList";
+import TeamList from "../components/lists/TeamList";
+import EventList from "../components/lists/EventList";
+import PlayoffList from "../components/lists/PlayoffList";
 import type { League } from "../types/leagues";
 import type { Sport } from "../types/sports";
 import type { Team } from "../types/teams";

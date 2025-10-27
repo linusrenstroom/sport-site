@@ -4,8 +4,8 @@ import { useEvents } from "../hooks";
 
 
 // komponenter
-import ScheduleMenu from "../components/ScheduleMenu";
-import ScheduleList from "../components/ScheduleList";
+import ScheduleMenu from "../components/menus/ScheduleMenu";
+import ScheduleList from "../components/lists/ScheduleList";
 import MatchCalendar from "../components/MatchCalendar";
 
 // typer
