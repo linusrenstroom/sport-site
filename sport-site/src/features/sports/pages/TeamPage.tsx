@@ -11,11 +11,22 @@ import {
 } from "../filters/useEventFilters";
 import EventList from "../components/EventList";
 
-type LocState = { teamName?: string; leagueId?: string | number };
+type LocState = {
+  teamId?: string | number;
+  teamName?: string;
+  leagueId?: string | number;
+  leagueName?: string;
+  sportName?: string;
+  gender?: string;
+  logoUrl?: string | null;
+};
 
 export default function TeamPage() {
-  const { teamId } = useParams();
+  const { teamId: paramTeamId } = useParams();
   const loc = useLocation() as { state?: LocState };
+
+  // 👇 Prioritera state från navigation, fallback till URL-param
+  const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
 
   console.log("✅ teamId:", teamId);
@@ -79,19 +90,48 @@ export default function TeamPage() {
       {/* 🔙 Tillbaka */}
       <p className="mb-4">
         <Link
+         
           to="/"
+         
           className="text-indigo-600 hover:text-indigo-800 transition-colors"
+        
         >
           ← Tillbaka
         </Link>
       </p>
 
-      {/* 🏷 Lagets namn */}
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        {loc.state?.teamName ?? "Lag"}
-      </h2>
+      {/* === Titel + logga === */}
+      <div className="flex items-center gap-3 mb-6">
+        {loc.state?.logoUrl && (
+          <img
+            src={loc.state.logoUrl}
+            alt=""
+            className="w-10 h-10 object-contain rounded"
+          />
+        )}
+        <div>
+          {/* 🏷 Lagets namn */}
+      <h2 className="text-2xl font-bold text-gray-800">
+            {loc.state?.teamName ?? "Lag"}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {loc.state?.sportName} • {loc.state?.leagueName}
+            {loc.state?.gender
+              ? ` • ${
+                  loc.state.gender === "men"
+                    ? "Herr"
+                    : loc.state.gender === "women"
+                    ? "Dam"
+                    : loc.state.gender === "mixed"
+                    ? "Mix"
+                    : loc.state.gender
+                }`
+              : ""}
+          </p>
+        </div>
+      </div>
 
-      {/* 🧭 Flikar för statistiktyp */}
+      {/* === 🧭 Flikar === för statistiktyp */}
       <div className="flex gap-3 mb-5">
         {tabs.map((tab) => (
           <button
