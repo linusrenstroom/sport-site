@@ -1,80 +1,143 @@
 import { useState } from "react";
-import { useLeagues, useSports, useTeams, useEvents } from "../hooks";
+import {
+  useAllTeams,
+  useLeagues,
+  useSports,
+  useTeams,
+  useEvents,
+} from "../hooks";
 import SportMenu from "../components/SportMenu";
 import styles from "./SportsPage.module.css";
 import CompactLeaguePicker from "../components/CompactLeaguePicker";
 import TeamList from "../components/TeamList";
 import EventList from "../components/EventList";
-import type { League } from "../types/leagues"
-import type { Sport } from "../types/sports"
-import type { Team } from "../types/teams"
-import type { EventItem } from "../types/event-item"
-import type { DataHook } from "../types/datahook";
+import SearchBar from "../components/SearchBar";
+import { useNavigate } from "react-router-dom";
 
-// === Huvudkomponenten för sidan ===
+// Hjälpfunktion: vikta säsong ("2025/2026" -> 2026)
+function seasonWeight(s?: string) {
+  if (!s) return -Infinity;
+  const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
+  return nums.length ? Math.max(...nums) : -Infinity;
+}
+
 export default function SportsPage() {
-  // === Lokala statevariabler ===
-  // Här sparas ID:t för den valda sporten och den valda ligan.
-  // När användaren väljer något i menyerna uppdateras dessa.
+  // === State ===
   const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // === Hooks för att hämta data ===
-  // Varje hook hämtar data från API:t (eller mock-data) baserat på vald sport/ liga.
-  const sports: DataHook<Sport> = useSports();                 // Hämtar alla sporter
-  const leagues: DataHook<League> = useLeagues(selectedSportId); // Hämtar ligor för vald sport
-  const teams: DataHook<Team> = useTeams(selectedLeagueId);      // Hämtar lag för vald liga
-  const events: DataHook<EventItem> = useEvents(selectedLeagueId)
+  const navigate = useNavigate();
+
+  // === Hooks ===
+  const sports = useSports();
+  const leagues = useLeagues(selectedSportId);
+  const teams = useTeams(selectedLeagueId);
+  const allTeams = useAllTeams(); // global lista av alla lag
+  const events = useEvents(selectedLeagueId);
+
+  // === Söklogik (påverkar bara dropdownen, inte tabellen) ===
+  const query = searchQuery.trim().toLowerCase();
+
+  // 1) filtrera globalt på namn
+  const filteredRaw = (allTeams.data ?? []).filter((team: any) => {
+    if (!query) return false;
+    const name = (team?.name ?? "").toLowerCase();
+    return name.includes(query);
+  });
+
+  // 2) deduplicera per (namn + sport), behåll posten med senaste säsong
+  const dedupMap = new Map<string, any>();
+  for (const t of filteredRaw) {
+    const key = `${(t?.name ?? "").toLowerCase()}__${t?.sportName ?? ""}`;
+    const prev = dedupMap.get(key);
+    if (!prev) {
+      dedupMap.set(key, t);
+    } else {
+      const wPrev = seasonWeight(prev?.seasonName);
+      const wCurr = seasonWeight(t?.seasonName);
+      if (wCurr > wPrev) dedupMap.set(key, t);
+    }
+  }
+  const filteredTeams = Array.from(dedupMap.values());
+
+  // Klick på lag i dropdownen
+  const handleSelectTeam = (team: any) => {
+    navigate(`/teams/${team.id}`, {
+      state: {
+        teamName: team.name,
+        leagueName: team.leagueName,
+        sportName: team.sportName,
+        leagueId: team.leagueId,
+      },
+    });
+  };
 
   return (
     <>
       {/* === Sidhuvudet === */}
-      <header className={styles.topbar}>
-
-        {/* Komponent som visar sportmenyn */}
+      <header className={`${styles.topbar} flex items-center justify-between gap-4 relative`}>
         <SportMenu
-          items={sports.data ?? []}               // Listan med sporter. Om null används tom lista.
-          loading={sports.loading}                // True medan sporterna laddas.
-          error={sports.err}                      // Eventuellt fel från API.
-          selectedSportIdIn={selectedSportId ?? ""} // Vilken sport som är vald just nu.
-          onChangeOut={(id) => {                  // Callback när användaren väljer ny sport.
-            setSelectedSportId(id);               // Uppdatera vald sport.
-            setSelectedLeagueId(null);            // Nollställ vald liga (eftersom sporten ändrats).
+          items={sports.data ?? []}
+          loading={sports.loading}
+          error={sports.err}
+          selectedSportIdIn={selectedSportId ?? ""}
+          onChangeOut={(id) => {
+            setSelectedSportId(id);
+            setSelectedLeagueId(null);
           }}
         />
+
+        {/* Sökfält med dropdown-resultat (tabellen påverkas ej) */}
+        <div className="w-full max-w-xs relative">
+          <SearchBar
+            placeholder="Sök lag..."
+            onSearch={setSearchQuery}
+            results={filteredTeams.map((t: any) => ({
+              id: t.id,
+              name: t.name,
+              sportName: t.sportName,
+              leagueName: t.leagueName,
+              logoUrl: t.logoUrl ?? t.logos?.small ?? null, // ⬅️ logga till dropdownen
+            }))}
+            onSelectResult={handleSelectTeam}
+          />
+        </div>
       </header>
 
       {/* === Huvudinnehållet === */}
       <main className={styles.layout}>
-  {/* Vänster kolumn: filter + senaste resultat */}
-  <div className={styles.stack}>
-    <CompactLeaguePicker
-      items={leagues.data ?? []}
-      loading={leagues.loading}
-      error={leagues.err}
-      selectedLeagueIdIn={selectedLeagueId ?? null}
-      onSelect={(id) => setSelectedLeagueId(id)}
-      showPlayoffsToggle={true}
-    />
+        {/* Vänster kolumn: alltid synlig */}
+        <div className={styles.stack}>
+          <CompactLeaguePicker
+            items={leagues.data ?? []}
+            loading={leagues.loading}
+            error={leagues.err}
+            selectedLeagueIdIn={selectedLeagueId ?? null}
+            onSelect={(id) => setSelectedLeagueId(id)}
+            showPlayoffsToggle={true}
+          />
 
-    <EventList
-      items={events.data ?? []}
-      loading={events.loading}
-      error={events.err}
-      disabled={!selectedLeagueId}
-      leagueId={selectedLeagueId ?? undefined}
-    />
-  </div>
+          <EventList
+            items={events.data ?? []}
+            loading={events.loading}
+            error={events.err}
+            disabled={!selectedLeagueId}
+            leagueId={selectedLeagueId ?? undefined}
+          />
+        </div>
 
-  {/* Höger kolumn: lag/tabell */}
-  <TeamList
-    items={teams.data ?? []}
-    loading={teams.loading}
-    error={teams.err}
-    disabled={!selectedLeagueId}
-    leagueId={selectedLeagueId ?? undefined}
-  />
-</main>
+        {/* Höger kolumn: tabellen – alltid visar vald ligas lag (opåverkad av sök) */}
+        <div className={styles.stack}>
+          <TeamList
+            items={teams.data ?? []}
+            loading={teams.loading}
+            error={teams.err}
+            disabled={!selectedLeagueId}
+            leagueId={selectedLeagueId ?? undefined}
+          />
+        </div>
+      </main>
     </>
   );
 }

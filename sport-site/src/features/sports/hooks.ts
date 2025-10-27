@@ -5,6 +5,12 @@ import type {Player} from "./types/players"
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.
 
+type TeamWithMeta = Team & {
+  leagueName?: string;
+  sportName?: string;
+  seasonName?: string;
+  logoUrl?: string | null;
+};
 
 // =====================================================
 // 🧩 Hjälpfunktion: plocka alltid ut en array ur ett API-svar
@@ -245,6 +251,90 @@ export function useEvents(leagueId: string | number | null) {
 
     return () => { live = false; };
   }, [leagueId]);
+
+  return { data, loading, err };
+}
+
+export function useAllTeams() {
+  const [data, setData] = useState<TeamWithMeta[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [err, setErr] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let live = true;
+
+    (async () => {
+      try {
+        setLoading(true);
+
+        // 🧩 Steg 1: Hämta alla sporter
+        const sportsRes = await SportsApi.sports();
+        const sports = Array.isArray(sportsRes)
+          ? sportsRes
+          : (sportsRes as any)?.sports ?? [];
+
+        if (!Array.isArray(sports)) {
+          throw new Error("API returned invalid sports format");
+        }
+
+        const allLeagues: (League & { sportName?: string })[] = [];
+
+        // 🧩 Steg 2: Hämta ligor för varje sport
+        for (const sport of sports) {
+          try {
+            const leaguesRes = await SportsApi.leaguesBySport(sport.id);
+            const leagues = Array.isArray(leaguesRes)
+              ? leaguesRes
+              : (leaguesRes as any)?.leagues ?? [];
+
+            (leagues as League[]).forEach((l: League) => {
+              allLeagues.push({ ...l, sportName: sport.name });
+            });
+          } catch (e) {
+            console.warn("Misslyckades hämta ligor för sport:", sport.name, e);
+          }
+        }
+
+        const allTeams: TeamWithMeta[] = [];
+
+        // 🧩 Steg 3: Hämta lag för varje liga
+        for (const league of allLeagues) {
+          try {
+            const teamsRes = await SportsApi.teamsByLeague(league.id);
+            const teams = Array.isArray(teamsRes)
+              ? teamsRes
+              : (teamsRes as any)?.teams ?? [];
+
+            (teams as Team[]).forEach((t: Team) => {
+              allTeams.push({
+                ...t,
+                leagueName: league.name,
+                sportName: league.sportName,
+                 logoUrl: t.logos?.small ?? null,
+                seasonName:
+      (league as any)?.season?.name ?? // när API:t returnerar objekt
+      (league as any)?.season ??       // när useLeagues redan mappat till sträng
+      undefined,
+              });
+            });
+          } catch (e) {
+            console.warn("Misslyckades hämta lag för liga:", league.name, e);
+          }
+        }
+
+        if (live) setData(allTeams);
+      } catch (e) {
+        console.error("Fel i useAllTeams:", e);
+        if (live) setErr(e as Error);
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+
+    return () => {
+      live = false;
+    };
+  }, []);
 
   return { data, loading, err };
 }

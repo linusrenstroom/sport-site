@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react"; // 🧩 lade till useEffect
 import { useNavigate } from "react-router-dom";
 
 export type Team = {
@@ -14,7 +14,7 @@ export type Team = {
   logos?: { small?: string };
   opponent?: string;
   homeScore?: number;
-  awayScore?: number; //jalla då
+  awayScore?: number;
 };
 
 type TeamListProps = {
@@ -23,6 +23,7 @@ type TeamListProps = {
   error?: Error | null;
   disabled?: boolean;
   leagueId?: string | number;
+  searchQuery?: string; // 🧩 nytt — används för att visa feedback när man söker
 };
 
 export default function TeamList({
@@ -31,10 +32,18 @@ export default function TeamList({
   error = null,
   disabled = false,
   leagueId,
+  searchQuery = "", // 🧩 nytt defaultvärde
 }: TeamListProps) {
   const navigate = useNavigate();
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   const isPlayoff = items.some((t) => t.opponent);
+
+  // 🧩 liten effekt för att animera bakgrundsloggan vid sökning (valfritt)
+  useEffect(() => {
+    if (searchQuery) {
+      setBgUrl(null);
+    }
+  }, [searchQuery]);
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-2xl bg-white shadow-sm">
@@ -57,8 +66,15 @@ export default function TeamList({
       {!disabled && loading && <p>Laddar…</p>}
       {!disabled && error && <p className="text-red-600">Fel: {error.message}</p>}
 
+      {/* 🧩 Feedback vid sökning */}
+      {!disabled && !loading && !error && items.length === 0 && searchQuery && (
+        <p className="text-sm text-gray-500 italic">
+          Inga lag matchade sökningen “{searchQuery}”.
+        </p>
+      )}
+
       {/* === TABELL (ej slutspel) === */}
-      {!disabled && !loading && !error && !isPlayoff && (
+      {!disabled && !loading && !error && !isPlayoff && items.length > 0 && (
         <div className="w-full overflow-x-auto">
           {/* Rubriker */}
           <div className="hidden sm:grid sm:grid-cols-12 text-gray-500 text-sm font-semibold border-b border-gray-300 pb-2 mb-2">
@@ -69,7 +85,6 @@ export default function TeamList({
             <div className="col-span-1 text-center">D</div>
             <div className="col-span-1 text-center">L</div>
             <div className="col-span-1 text-center">P</div>
-
           </div>
 
           <ul className="flex flex-col divide-y divide-gray-100">
@@ -115,11 +130,9 @@ export default function TeamList({
                   <div className="hidden sm:flex col-span-6 justify-around text-gray-700 font-medium">
                     <span className="w-8 text-center">{t.gamesPlayed ?? "-"}</span>
                     <span className="w-8 text-center">{t.goalDifference ?? "-"}</span>
-                                        <span className="w-8 text-center">{t.won ?? "-"}</span>
-
+                    <span className="w-8 text-center">{t.won ?? "-"}</span>
                     <span className="w-8 text-center">{t.draw ?? "-"}</span>
                     <span className="w-8 text-center">{t.loss ?? "-"}</span>
-
                     <span className="w-8 text-center font-semibold text-gray-900">
                       {t.points ?? "-"}
                     </span>
@@ -127,12 +140,6 @@ export default function TeamList({
                 </button>
               </li>
             ))}
-
-            {!items.length && (
-              <li className="py-3 text-sm text-gray-500 italic">
-                Ingen tabell hittades.
-              </li>
-            )}
           </ul>
         </div>
       )}
