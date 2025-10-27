@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
-import type { Sport, League, Team, EventItem } from "./api";
+import type { League } from "./types/leagues"
+import type { Sport } from "./types/sports"
+import type { Team } from "./types/teams"
+import type { EventItem } from "./types/event-item"
 import type {Player} from "./types/players"
 // ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
 // Det gör koden tydligare och minskar bundlestorlek.

@@ -1,64 +1,12 @@
 import { api } from "../../lib/fetcher";
 import type { Player } from "./types/players";
-
-
+import type { Team } from "./types/teams";
+import type { League } from "./types/leagues";
+import type { Sport } from "./types/sports";
+import type { EventItem } from "./types/event-item";
 /**
  * Typdefinitioner för domänobjekt
  */
-export type Sport = {
-  id: string | number;
-  name: string;
-};
-
-export type League = {
-  id: string | number;
-  name: string;
-  season?: string;
-  standings?: boolean;
-};
-
-export type Team = {
-  id: string | number;
-  name: string;
-  leagueId?: string | number;
-  position?: number;
-  opponent?: string;          // ⬅️ Nytt fält: motståndarlag
-  logos?: { small?: string };
-  homeScore?: number;          // ⬅️ Nytt fält: lagets poäng
-  awayScore?: number;          // ⬅️ Nytt fält: motståndarens poäng
-  gamesPlayed?: string | number;
-  points?: string | number;
-  goalDifference?: string | number;
-  won?: string | number;
-  draw?: string | number;
-  loss?: string | number;
-};
-
-export type EventItem = {
-  id: number;
-  startDate: string;
-  homeTeamScore?: number | null;
-  visitingTeamScore?: number | null;
-
-  visitingTeam?: {
-    id?: number;
-    name?: string;
-    logos?: {
-      small?: string;
-      [size: string]: string | undefined;
-    };
-  };
-
-  homeTeam?: {
-    id?: number;
-    name?: string;
-    logos?: { small?: string };
-  };
-};
-
-
-
-
 
 export async function inspectLeague(leagueId: string | number) {
   try {
@@ -210,9 +158,5 @@ export const SportsApi = {
 
   sendOffLeadersByLeague: (leagueId: string | number) =>
     fetchLeaders(leagueId, "send-off"),
-
-
-
-
 
 };

@@ -1,21 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-export type Team = {
-  loss: string | number;
-  draw: string | number;
-  won: string | number;
-  goalDifference: string | number;
-  points: string | number;
-  gamesPlayed: string | number;
-  id: string | number;
-  name: string;
-  position?: number;
-  logos?: { small?: string };
-  opponent?: string;
-  homeScore?: number;
-  awayScore?: number; //jalla då
-};
+import type { Team } from "../types/teams";
 
 type TeamListProps = {
   items?: Team[];
