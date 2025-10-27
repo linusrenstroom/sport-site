@@ -14,7 +14,6 @@ import EventList from "../components/EventList";
 import SearchBar from "../components/SearchBar";
 import { useNavigate } from "react-router-dom";
 
-// Hjälpfunktion: vikta säsong ("2025/2026" -> 2026)
 function seasonWeight(s?: string) {
   if (!s) return -Infinity;
   const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
@@ -22,34 +21,31 @@ function seasonWeight(s?: string) {
 }
 
 export default function SportsPage() {
-  // === State ===
   const [selectedSportId, setSelectedSportId] = useState<string | number | null>(1);
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const navigate = useNavigate();
 
-  // === Hooks ===
   const sports = useSports();
   const leagues = useLeagues(selectedSportId);
   const teams = useTeams(selectedLeagueId);
-  const allTeams = useAllTeams(); // global lista av alla lag
+  const allTeams = useAllTeams();
   const events = useEvents(selectedLeagueId);
 
-  // === Söklogik (påverkar bara dropdownen, inte tabellen) ===
   const query = searchQuery.trim().toLowerCase();
 
-  // 1) filtrera globalt på namn
+  // 🔍 Filtrering av lag i alla sporter
   const filteredRaw = (allTeams.data ?? []).filter((team: any) => {
     if (!query) return false;
     const name = (team?.name ?? "").toLowerCase();
     return name.includes(query);
   });
 
-  // 2) deduplicera per (namn + sport), behåll posten med senaste säsong
+  // 🧠 Deduplicera på namn + sport + kön, ta senaste säsong
   const dedupMap = new Map<string, any>();
   for (const t of filteredRaw) {
-    const key = `${(t?.name ?? "").toLowerCase()}__${t?.sportName ?? ""}`;
+    const key = `${(t?.name ?? "").toLowerCase()}__${t?.sportName ?? ""}__${t?.gender ?? ""}`;
     const prev = dedupMap.get(key);
     if (!prev) {
       dedupMap.set(key, t);
@@ -61,21 +57,23 @@ export default function SportsPage() {
   }
   const filteredTeams = Array.from(dedupMap.values());
 
-  // Klick på lag i dropdownen
+  // 🧭 Navigering till lagets sida (ny förbättrad version)
   const handleSelectTeam = (team: any) => {
     navigate(`/teams/${team.id}`, {
       state: {
+        teamId: team.id,
         teamName: team.name,
+        leagueId: team.leagueId,
         leagueName: team.leagueName,
         sportName: team.sportName,
-        leagueId: team.leagueId,
+        gender: team.gender,
+        logoUrl: team.logoUrl,
       },
     });
   };
 
   return (
     <>
-      {/* === Sidhuvudet === */}
       <header className={`${styles.topbar} flex items-center justify-between gap-4 relative`}>
         <SportMenu
           items={sports.data ?? []}
@@ -88,26 +86,38 @@ export default function SportsPage() {
           }}
         />
 
-        {/* Sökfält med dropdown-resultat (tabellen påverkas ej) */}
+        {/* 🔍 Search */}
         <div className="w-full max-w-xs relative">
           <SearchBar
             placeholder="Sök lag..."
             onSearch={setSearchQuery}
             results={filteredTeams.map((t: any) => ({
               id: t.id,
-              name: t.name,
+              name: `${t.name}${
+                t.gender
+                  ? ` (${t.gender === "men"
+                      ? "Herr"
+                      : t.gender === "women"
+                      ? "Dam"
+                      : t.gender === "boys"
+                      ? "Pojkar"
+                      : t.gender === "girls"
+                      ? "Flickor"
+                      : "Mix"})`
+                  : ""
+              }`,
               sportName: t.sportName,
               leagueName: t.leagueName,
-              logoUrl: t.logoUrl ?? t.logos?.small ?? null, // ⬅️ logga till dropdownen
+              logoUrl: t.logoUrl ?? t.logos?.small ?? null,
+              gender: t.gender,
+              leagueId: t.leagueId,
             }))}
             onSelectResult={handleSelectTeam}
           />
         </div>
       </header>
 
-      {/* === Huvudinnehållet === */}
       <main className={styles.layout}>
-        {/* Vänster kolumn: alltid synlig */}
         <div className={styles.stack}>
           <CompactLeaguePicker
             items={leagues.data ?? []}
@@ -117,7 +127,6 @@ export default function SportsPage() {
             onSelect={(id) => setSelectedLeagueId(id)}
             showPlayoffsToggle={true}
           />
-
           <EventList
             items={events.data ?? []}
             loading={events.loading}
@@ -127,7 +136,6 @@ export default function SportsPage() {
           />
         </div>
 
-        {/* Höger kolumn: tabellen – alltid visar vald ligas lag (opåverkad av sök) */}
         <div className={styles.stack}>
           <TeamList
             items={teams.data ?? []}

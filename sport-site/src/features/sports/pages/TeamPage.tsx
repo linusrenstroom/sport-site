@@ -5,39 +5,35 @@ import PlayerList from "../components/PlayerList";
 import { getEventsForTeam, getLatestFinished, getUpcomingEvents } from "../filters/useEventFilters";
 import EventList from "../components/EventList";
 
-type LocState = { teamName?: string; leagueId?: string | number };
+type LocState = {
+  teamId?: string | number;
+  teamName?: string;
+  leagueId?: string | number;
+  leagueName?: string;
+  sportName?: string;
+  gender?: string;
+  logoUrl?: string | null;
+};
 
 export default function TeamPage() {
-  const { teamId } = useParams();
+  const { teamId: paramTeamId } = useParams();
   const loc = useLocation() as { state?: LocState };
+
+  // 👇 Prioritera state från navigation, fallback till URL-param
+  const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
-  console.log(teamId);
 
   const [statType, setStatType] = useState<
     "point" | "assist" | "scoring" | "booking" | "send-off"
   >("point");
 
-  const { data: players, loading, err } = usePlayers(
-    teamId ?? null,
-    leagueId,
-    statType
-  );
+  const { data: players, loading, err } = usePlayers(teamId, leagueId, statType);
+  const { data: events, loading: eventsLoading, err: eventsErr } = useEvents(leagueId);
 
-  //Hämtar här alla matcher i ligan för att sedan visa för specifikt lag
-  const {data: events, loading: eventsLoading, err: eventsErr} = useEvents(leagueId);
-
-
-  //Filtrering för att visa lagets matcher
+  // 🔍 Filtrera fram lagets matcher
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
-console.log("Matcher spelade för laget",teamEvents)
   const past5 = getLatestFinished(teamEvents, 5);
-  console.log("Senaste 5", past5);
-
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
-  console.log("Kommande 5", upcoming5);
-  console.log("Alla events:", events.map(ev => ev.id));
-
-
 
   const tabs = [
     { label: "Poäng", value: "point" },
@@ -50,16 +46,45 @@ console.log("Matcher spelade för laget",teamEvents)
   return (
     <div className="p-6">
       <p className="mb-4">
-        <Link to="/" className="text-indigo-600 hover:text-indigo-800 transition-colors">
+        <Link
+          to="/"
+          className="text-indigo-600 hover:text-indigo-800 transition-colors"
+        >
           ← Tillbaka
         </Link>
       </p>
 
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        {loc.state?.teamName ?? "Lag"}
-      </h2>
+      {/* === Titel + logga === */}
+      <div className="flex items-center gap-3 mb-6">
+        {loc.state?.logoUrl && (
+          <img
+            src={loc.state.logoUrl}
+            alt=""
+            className="w-10 h-10 object-contain rounded"
+          />
+        )}
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800">
+            {loc.state?.teamName ?? "Lag"}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {loc.state?.sportName} • {loc.state?.leagueName}
+            {loc.state?.gender
+              ? ` • ${
+                  loc.state.gender === "men"
+                    ? "Herr"
+                    : loc.state.gender === "women"
+                    ? "Dam"
+                    : loc.state.gender === "mixed"
+                    ? "Mix"
+                    : loc.state.gender
+                }`
+              : ""}
+          </p>
+        </div>
+      </div>
 
-      {/* Flikar */}
+      {/* === Flikar === */}
       <div className="flex gap-3 mb-5">
         {tabs.map((tab) => (
           <button
@@ -76,6 +101,7 @@ console.log("Matcher spelade för laget",teamEvents)
         ))}
       </div>
 
+      {/* === Spelarstatistik === */}
       <PlayerList
         players={players}
         statLabel={tabs.find((t) => t.value === statType)?.label ?? ""}
@@ -83,23 +109,24 @@ console.log("Matcher spelade för laget",teamEvents)
         error={err}
       />
 
-      <section className= "mt-10">
-        <h3 className = "text-xl font-bold mb-3">Senaste 5 matcher</h3>
+      {/* === Matcher === */}
+      <section className="mt-10">
+        <h3 className="text-xl font-bold mb-3">Senaste 5 matcher</h3>
         <EventList
-        items={past5}
-        loading={eventsLoading}
-        error={eventsErr}
-        leagueId={leagueId ?? undefined}
+          items={past5}
+          loading={eventsLoading}
+          error={eventsErr}
+          leagueId={leagueId ?? undefined}
         />
       </section>
 
       <section className="mt-10">
         <h3 className="text-xl font-bold mb-3">Kommande 5 matcher</h3>
         <EventList
-        items={upcoming5}
-        loading={eventsLoading}
-        error={eventsErr}
-        leagueId={leagueId ?? undefined}
+          items={upcoming5}
+          loading={eventsLoading}
+          error={eventsErr}
+          leagueId={leagueId ?? undefined}
         />
       </section>
     </div>

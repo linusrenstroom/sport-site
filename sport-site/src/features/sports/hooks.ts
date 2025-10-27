@@ -1,32 +1,30 @@
 import { useEffect, useState } from "react";
 import { SportsApi } from "./api";
 import type { Sport, League, Team, EventItem } from "./api";
-import type {Player} from "./types/players"
-// ✅ Type-import: vi hämtar endast typerna (inte själva funktionerna) från ./api
-// Det gör koden tydligare och minskar bundlestorlek.
+import type { Player } from "./types/players";
 
 type TeamWithMeta = Team & {
   leagueName?: string;
   sportName?: string;
   seasonName?: string;
   logoUrl?: string | null;
+  gender?: string;
+  leagueId?: string | number;
 };
 
 // =====================================================
 // 🧩 Hjälpfunktion: plocka alltid ut en array ur ett API-svar
 // =====================================================
 function pickList<T>(res: unknown, field: string): T[] {
-  if (Array.isArray(res)) return res; // Om det redan är en array — returnera direkt.
+  if (Array.isArray(res)) return res;
   if (res && typeof res === "object" && Array.isArray((res as any)[field])) {
-    // Om det är ett objekt med ett fält som innehåller en array (t.ex. res.sports)
     return (res as any)[field];
   }
-  return []; // Annars returnera tom lista (fail safe).
+  return [];
 }
 
-
 // =====================================================
-// 🏀 useSports() — Hook för att hämta alla sporter
+// 🏀 useSports()
 // =====================================================
 export function useSports() {
   const [data, setData] = useState<Sport[]>([]);
@@ -34,12 +32,11 @@ export function useSports() {
   const [err, setErr] = useState<Error | null>(null);
 
   useEffect(() => {
-    let live = true; // Undvik state-uppdatering efter att komponenten unmountas.
-
+    let live = true;
     (async () => {
       try {
         setLoading(true);
-        const res = await SportsApi.sports(); // Hämtar sporter via API
+        const res = await SportsApi.sports();
         if (!live) return;
         setData(pickList<Sport>(res, "sports"));
       } catch (e) {
@@ -48,18 +45,16 @@ export function useSports() {
         if (live) setLoading(false);
       }
     })();
-
     return () => {
       live = false;
     };
-  }, []); // Körs bara en gång vid mount
+  }, []);
 
   return { data, loading, err };
 }
 
-
 // =====================================================
-// 🏆 useLeagues() — Hook för att hämta ligor per sport
+// 🏆 useLeagues()
 // =====================================================
 export function useLeagues(sportId: string | number | null) {
   const [data, setData] = useState<League[]>([]);
@@ -68,9 +63,7 @@ export function useLeagues(sportId: string | number | null) {
 
   useEffect(() => {
     let live = true;
-
     if (!sportId) {
-      // Om ingen sport är vald, töm datan
       setData([]);
       setErr(null);
       setLoading(false);
@@ -83,12 +76,12 @@ export function useLeagues(sportId: string | number | null) {
         const res = await SportsApi.leaguesBySport(sportId);
         if (!live) return;
 
-        // Anpassa resultatet om API:t returnerar { leagues: [...] }
         const leagues =
           (res as any).leagues?.map((l: any) => ({
             id: l.id,
             name: l.name,
             season: l.season?.name ?? null,
+            teamClass: l.teamClass ?? null,
           })) ?? res;
 
         setData(leagues);
@@ -98,7 +91,6 @@ export function useLeagues(sportId: string | number | null) {
         if (live) setLoading(false);
       }
     })();
-
     return () => {
       live = false;
     };
@@ -107,9 +99,8 @@ export function useLeagues(sportId: string | number | null) {
   return { data, loading, err };
 }
 
-
 // =====================================================
-// 🏒 useTeams() — Hook för att hämta lag per liga
+// 🏒 useTeams()
 // =====================================================
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
@@ -118,9 +109,7 @@ export function useTeams(leagueId: string | number | null) {
 
   useEffect(() => {
     let live = true;
-
     if (!leagueId) {
-      // Om ingen liga är vald – töm datan
       setData([]);
       setErr(null);
       setLoading(false);
@@ -131,7 +120,6 @@ export function useTeams(leagueId: string | number | null) {
       try {
         setLoading(true);
         const res = await SportsApi.teamsByLeague(leagueId);
-        // Kan returnera { teams: [...] } eller bara en lista
         if (!live) return;
         setData(pickList<Team>(res, "teams"));
       } catch (e) {
@@ -140,30 +128,28 @@ export function useTeams(leagueId: string | number | null) {
         if (live) setLoading(false);
       }
     })();
-
     return () => {
       live = false;
     };
   }, [leagueId]);
 
   return { data, loading, err };
-
-  
 }
 
+// =====================================================
+// 🧍 usePlayers()
+// =====================================================
 export function usePlayers(
   teamId: string | number | null,
   leagueId: string | number | null,
-  type: "point" | "assist" | "scoring"|"booking"|"send-off" = "point" // 👈 Ny parameter
+  type: "point" | "assist" | "scoring" | "booking" | "send-off" = "point"
 ) {
   const [data, setData] = useState<Player[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [err, setErr] = useState<Error | null>(null);
-  console.log(leagueId);
 
   useEffect(() => {
     let live = true;
-
     if (!teamId || !leagueId) {
       setData([]);
       setErr(null);
@@ -174,26 +160,21 @@ export function usePlayers(
     (async () => {
       try {
         setLoading(true);
-
         const endpointMap = {
           assist: SportsApi.assistLeadersByLeague,
           scoring: SportsApi.goalLeadersByLeague,
           booking: SportsApi.bookingLeadersByLeague,
-          "send-off": SportsApi.sendOffLeadersByLeague, 
+          "send-off": SportsApi.sendOffLeadersByLeague,
           point: SportsApi.pointLeadersByLeague,
         };
 
-        // 🔍 Hämta rätt funktion utifrån 'type'
         const fetchFn = endpointMap[type];
         const allPlayers = await fetchFn(leagueId);
-
         if (!live) return;
 
-        // 👇 Filtrera fram rätt lag
         const teamPlayers = allPlayers.filter(
           (p: any) => String(p.team?.id) === String(teamId)
         );
-
         setData(teamPlayers);
       } catch (e) {
         if (live) setErr(e as Error);
@@ -201,21 +182,17 @@ export function usePlayers(
         if (live) setLoading(false);
       }
     })();
-
     return () => {
       live = false;
     };
-  }, [teamId, leagueId, type]); // 👈 Lägg till `type` som dependency
+  }, [teamId, leagueId, type]);
 
   return { data, loading, err };
 }
 
-
-//------------------------------------------------------------------------------------
-//  UseEvents
-//------------------------------------------------------------------------------------
-
-
+// =====================================================
+// 🏟️ useEvents()
+// =====================================================
 export function useEvents(leagueId: string | number | null) {
   const [data, setData] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -223,7 +200,6 @@ export function useEvents(leagueId: string | number | null) {
 
   useEffect(() => {
     let live = true;
-
     if (!leagueId) {
       setData([]);
       setErr(null);
@@ -234,27 +210,26 @@ export function useEvents(leagueId: string | number | null) {
     (async () => {
       try {
         setLoading(true);
-        console.log("[useEvents] leagueId =", leagueId);
-
         const arr = await SportsApi.events(leagueId);
-        console.log("[useEvents] response array length =", arr?.length, arr);
-
         if (!live) return;
         setData(Array.isArray(arr) ? arr : []);
       } catch (e) {
-        console.error("[useEvents] error", e);
         if (live) setErr(e as Error);
       } finally {
         if (live) setLoading(false);
       }
     })();
-
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [leagueId]);
 
   return { data, loading, err };
 }
 
+// =====================================================
+// 🌍 useAllTeams() – hämtar alla lag (Herr/Dam fix)
+// =====================================================
 export function useAllTeams() {
   const [data, setData] = useState<TeamWithMeta[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -262,34 +237,28 @@ export function useAllTeams() {
 
   useEffect(() => {
     let live = true;
-
     (async () => {
       try {
         setLoading(true);
-
-        // 🧩 Steg 1: Hämta alla sporter
         const sportsRes = await SportsApi.sports();
         const sports = Array.isArray(sportsRes)
           ? sportsRes
           : (sportsRes as any)?.sports ?? [];
 
-        if (!Array.isArray(sports)) {
-          throw new Error("API returned invalid sports format");
-        }
+        if (!Array.isArray(sports)) throw new Error("Invalid sports data");
 
         const allLeagues: (League & { sportName?: string })[] = [];
 
-        // 🧩 Steg 2: Hämta ligor för varje sport
+        // === Hämta alla ligor per sport ===
         for (const sport of sports) {
           try {
             const leaguesRes = await SportsApi.leaguesBySport(sport.id);
             const leagues = Array.isArray(leaguesRes)
               ? leaguesRes
               : (leaguesRes as any)?.leagues ?? [];
-
-            (leagues as League[]).forEach((l: League) => {
-              allLeagues.push({ ...l, sportName: sport.name });
-            });
+            (leagues as League[]).forEach((l: League) =>
+              allLeagues.push({ ...l, sportName: sport.name })
+            );
           } catch (e) {
             console.warn("Misslyckades hämta ligor för sport:", sport.name, e);
           }
@@ -297,7 +266,7 @@ export function useAllTeams() {
 
         const allTeams: TeamWithMeta[] = [];
 
-        // 🧩 Steg 3: Hämta lag för varje liga
+        // === Hämta alla lag per liga ===
         for (const league of allLeagues) {
           try {
             const teamsRes = await SportsApi.teamsByLeague(league.id);
@@ -305,16 +274,65 @@ export function useAllTeams() {
               ? teamsRes
               : (teamsRes as any)?.teams ?? [];
 
+            const seasonName =
+              (league as any)?.season?.name ??
+              (league as any)?.season ??
+              undefined;
+
             (teams as Team[]).forEach((t: Team) => {
+              // --- Ny: gender bestäms smart ---
+              const teamClassArr = Array.isArray((t as any).teamClass)
+                ? (t as any).teamClass
+                : (t as any).teamClass
+                ? [(t as any).teamClass]
+                : [];
+
+              const leagueClassArr = Array.isArray((league as any).teamClass)
+                ? (league as any).teamClass
+                : (league as any).teamClass
+                ? [(league as any).teamClass]
+                : [];
+
+              const rawClass: string | null =
+                teamClassArr[0] ?? leagueClassArr[0] ?? null;
+
+              const leagueNameLc = (league.name ?? "").toLowerCase();
+              const heuristicClass =
+                /sdhl|dam|women/.test(leagueNameLc)
+                  ? "WOMEN"
+                  : /shl|allsvenskan|herr|men/.test(leagueNameLc)
+                  ? "MEN"
+                  : null;
+
+              const effectiveClass = rawClass ?? heuristicClass;
+
+              let gender: string = "unknown";
+              switch (effectiveClass) {
+                case "MEN":
+                  gender = "men";
+                  break;
+                case "WOMEN":
+                  gender = "women";
+                  break;
+                case "BOYS":
+                  gender = "boys";
+                  break;
+                case "GIRLS":
+                  gender = "girls";
+                  break;
+                case "MIX":
+                  gender = "mixed";
+                  break;
+              }
+
               allTeams.push({
                 ...t,
+                leagueId: league.id,
                 leagueName: league.name,
                 sportName: league.sportName,
-                 logoUrl: t.logos?.small ?? null,
-                seasonName:
-      (league as any)?.season?.name ?? // när API:t returnerar objekt
-      (league as any)?.season ??       // när useLeagues redan mappat till sträng
-      undefined,
+                seasonName,
+                gender,
+                logoUrl: t.logos?.small ?? null,
               });
             });
           } catch (e) {
@@ -324,7 +342,6 @@ export function useAllTeams() {
 
         if (live) setData(allTeams);
       } catch (e) {
-        console.error("Fel i useAllTeams:", e);
         if (live) setErr(e as Error);
       } finally {
         if (live) setLoading(false);
@@ -338,5 +355,3 @@ export function useAllTeams() {
 
   return { data, loading, err };
 }
-
-

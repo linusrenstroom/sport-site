@@ -5,7 +5,7 @@ type SearchResult = {
   name: string;
   sportName?: string;
   leagueName?: string;
-  logoUrl?: string | null; // 🧩 stöd för logga
+  logoUrl?: string | null;
 };
 
 type SearchBarProps = {
@@ -23,7 +23,7 @@ export default function SearchBar({
 }: SearchBarProps) {
   const [query, setQuery] = useState("");
 
-  // 🧠 Debounce: vänta 300 ms innan vi skickar upp söksträngen
+  // 🧠 Debounce — vänta 300 ms innan vi skickar upp söksträngen
   useEffect(() => {
     const handler = setTimeout(() => {
       onSearch(query);
@@ -101,11 +101,16 @@ export default function SearchBar({
                 />
               )}
 
+              {/* 🧠 Laginfo */}
               <div className="flex flex-col min-w-0">
-                <span className="font-medium text-gray-800 truncate">{r.name}</span>
+                <span className="font-medium text-gray-800 truncate">
+                  {r.name}
+                </span>
+
                 {(r.sportName || r.leagueName) && (
                   <span className="text-xs text-gray-500 truncate">
-                    {r.sportName} {r.leagueName ? `• ${r.leagueName}` : ""}
+                    {r.sportName}{" "}
+                    {r.leagueName ? `• ${r.leagueName}` : ""}
                   </span>
                 )}
               </div>
