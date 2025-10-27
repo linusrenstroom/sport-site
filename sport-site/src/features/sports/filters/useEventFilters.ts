@@ -1,5 +1,6 @@
 // src/utils/events.ts
 import type { EventItem } from "../types/event-item";
+import type { GroupedMatchData } from "../types/grouped-match-data";
 
 /** Gör "+0200" -> "+02:00" så Date kan parsa säkert */
 export function toDateMs(raw: string): number {
@@ -84,4 +85,48 @@ export function getLeagueDateRange(events: { startDate: string }[]) {
   const last = new Date(sorted[sorted.length - 1].startDate);
 
   return { first, last };
+}
+
+export function groupPlayoffEvents(items: EventItem[]): GroupedMatchData[] {
+  const groups = new Map<string, EventItem[]>();
+
+  for (const ev of items) {
+    const home = ev.homeTeam?.name ?? "(okänt lag)";
+    const away = ev.visitingTeam?.name ?? "(okänt lag)";
+    const key = [home, away].sort().join(" vs ");
+
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(ev);
+  }
+
+  const results: GroupedMatchData[] = [];
+
+  for (const [key, matches] of groups.entries()) {
+    matches.sort(
+      (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+    );
+
+    // Räkna vinster
+    let homeWins = 0;
+    let awayWins = 0;
+    for (const ev of matches) {
+      const hs = ev.homeTeamScore;
+      const vs = ev.visitingTeamScore;
+      if (hs != null && vs != null) {
+        if (hs > vs) homeWins++;
+        if (vs > hs) awayWins++;
+      }
+    }
+
+    const winner =
+      homeWins > awayWins
+        ? matches[0].homeTeam?.name ?? null
+        : awayWins > homeWins
+        ? matches[0].visitingTeam?.name ?? null
+        : null;
+
+    results.push({ key, matches, winner });
+  }
+
+  return results;
 }
