@@ -7,7 +7,6 @@ import {
   useEvents,
 } from "../hooks";
 import SportMenu from "../components/menus/SportMenu";
-import styles from "./SportsPage.module.css";
 import CompactLeaguePicker from "../components/CompactLeaguePicker";
 import TeamList from "../components/lists/TeamList";
 import EventList from "../components/lists/EventList";
@@ -32,7 +31,6 @@ export default function SportsPage() {
   const loc = useLocation() as {
     state?: { leagueId?: string | number; sportId?: string | number };
   };
-
   const navigate = useNavigate();
 
   // === State ===
@@ -104,7 +102,7 @@ export default function SportsPage() {
   return (
     <>
       {/* === 🔝 Toppsektion med sportval & sök === */}
-      <header className={`${styles.topbar} flex items-center justify-between gap-4 relative`}>
+      <header className="flex items-center justify-between gap-4 p-3 md:p-4 bg-gray-100 dark:bg-gray-800 relative">
         <SportMenu
           items={sports.data ?? []}
           loading={sports.loading}
@@ -112,8 +110,8 @@ export default function SportsPage() {
           selectedSportIdIn={selectedSportId ?? ""}
           onChangeOut={(id) => {
             setSelectedSportId(id);
-            setSelectedLeagueId(null); // Nollställ liga vid sportbyte
-            setShowPlayoffs(false); // Nollställ slutspel
+            setSelectedLeagueId(null);
+            setShowPlayoffs(false);
           }}
         />
 
@@ -152,12 +150,12 @@ export default function SportsPage() {
 
       {/* === 🏟️ Huvudinnehåll === */}
       <main
-        className={styles.layout}
-        key={`layout-${selectedSportId}-${selectedLeagueId ?? "none"}`} // 🔑 Nyckel för att tvinga omrendering
+        className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start"
+        key={`layout-${selectedSportId}-${selectedLeagueId ?? "none"}`}
       >
         {/* --- Vänster kolumn: ligor + senaste matcher --- */}
         <div
-          className={styles.stack}
+          className="flex flex-col gap-4"
           key={`left-${selectedSportId}-${selectedLeagueId ?? "none"}`}
         >
           <CompactLeaguePicker
@@ -174,7 +172,7 @@ export default function SportsPage() {
           />
 
           <EventList
-            items={selectedLeagueId ? past3 : []} // ❗ Visa inget om ingen liga vald
+            items={selectedLeagueId ? past3 : []}
             loading={events.loading}
             error={events.err}
             disabled={!selectedLeagueId}
@@ -183,26 +181,28 @@ export default function SportsPage() {
         </div>
 
         {/* --- Höger kolumn: tabell eller slutspel --- */}
-        {showPlayoffs ? (
-          <PlayoffList
-            key={`playoffs-${selectedSportId}-${selectedLeagueId ?? "none"}`}
-            groupedItems={selectedLeagueId ? groupedEvents : []}
-            loading={events.loading}
-            error={events.err}
-            leagueId={selectedLeagueId ?? undefined}
-            disabled={events.loading || (!selectedLeagueId)}
-          />
-        ) : (
-          <TeamList
-            key={`teams-${selectedSportId}-${selectedLeagueId ?? "none"}`}
-            items={selectedLeagueId ? teams.data ?? [] : []} // ❗ Visa inget om ingen liga vald
-            loading={teams.loading}
-            error={teams.err}
-            disabled={!selectedLeagueId}
-            leagueId={selectedLeagueId ?? undefined}
-            sportId={selectedSportId ?? undefined}
-          />
-        )}
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+          {showPlayoffs ? (
+            <PlayoffList
+              key={`playoffs-${selectedSportId}-${selectedLeagueId ?? "none"}`}
+              groupedItems={selectedLeagueId ? groupedEvents : []}
+              loading={events.loading}
+              error={events.err}
+              leagueId={selectedLeagueId ?? undefined}
+              disabled={events.loading || !selectedLeagueId}
+            />
+          ) : (
+            <TeamList
+              key={`teams-${selectedSportId}-${selectedLeagueId ?? "none"}`}
+              items={selectedLeagueId ? teams.data ?? [] : []}
+              loading={teams.loading}
+              error={teams.err}
+              disabled={!selectedLeagueId}
+              leagueId={selectedLeagueId ?? undefined}
+              sportId={selectedSportId ?? undefined}
+            />
+          )}
+        </div>
       </main>
     </>
   );

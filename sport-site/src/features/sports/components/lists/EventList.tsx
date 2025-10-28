@@ -1,8 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import styles from "../ListPanel.module.css";
 import type { EventItem } from "../../types/event-item";
 import { formatEventDate } from "../../filters/useEventFilters";
-
 
 type Props = {
   items?: EventItem[];
@@ -21,19 +19,13 @@ export default function EventList({
   leagueId,
 }: Props) {
   const navigate = useNavigate();
-console.log("kommande från eventlist", items);
   if (disabled) return null;
   if (loading) return <p>Laddar matcher…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
   if (!items.length) return <p>Inga matcher.</p>;
 
-  // 🧩 Här filtrerar vi ut de 3 senaste avslutade matcherna
-
-
   return (
-    <section
-      className={`${styles.panel} mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8`}
-    >
+    <section className="p-3 border border-gray-200 rounded-xl bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-lg font-semibold">Senaste resultat</h3>
 
@@ -42,27 +34,28 @@ console.log("kommande från eventlist", items);
           onClick={() =>
             navigate(`/leagues/${leagueId}/schedule`, {
               state: {
-                from: "sports", // 👈 bra att ange var du kom ifrån
+                from: "sports",
                 leagueId,
                 leagueName: items[0]?.league?.name ?? "Okänd liga",
               },
             })
           }
           disabled={!leagueId}
-          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-disabled={!leagueId}
-          title={leagueId ? "Visa hela matchschemat" : "Välj en liga först"}
+          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600"
         >
           Visa hela schemat
         </button>
       </div>
 
-      <ul className={styles.list}>
+      <ul className="list-none m-0 p-0">
         {items.map((ev) => (
           <li key={ev.id}>
-            <button type="button" className={styles.row}>
-              <span className={styles.name}>
-                <span className="block text-sm text-gray-600">
+            <button
+              type="button"
+              className="flex items-center gap-2 w-full text-left px-3 py-2 rounded-md border border-transparent bg-transparent cursor-pointer transition-colors duration-300 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus-visible:outline-offset-2 dark:bg-transparent dark:text-gray-100 dark:border-transparent dark:hover:bg-gray-700"
+            >
+              <span className="font-semibold dark:text-gray-50">
+                <span className="block text-sm text-gray-600 dark:text-gray-400">
                   {formatEventDate(ev.startDate)}
                 </span>
                 <span className="block">
