@@ -24,8 +24,8 @@ export default function CompactLeaguePicker({
   onTogglePlayoffs,
   maxVisible = 3,
 }: Props) {
+  const hasPlayoffLeagues = items?.some((l) => /(Final|Kval)/i.test(l.name));
   const [showAll, setShowAll] = useState(false);
-
   const {
     filteredItems,
     uniqueLeagues,
@@ -36,11 +36,13 @@ export default function CompactLeaguePicker({
     setSelectedSeason,
   } = useLeagueFilters(items, showPlayoffs);
 
-  // Autovälj när endast en matchande liga finns
   useEffect(() => {
-    if (filteredItems.length === 1) onSelect?.(filteredItems[0].id);
+    if (filteredItems.length === 1) {
+      onSelect?.(filteredItems[0].id);
+    }
   }, [filteredItems, onSelect]);
 
+  
   // Deriverad lista baserat på showAll
   const visibleList = useMemo(
     () => (showAll ? filteredItems : filteredItems.slice(0, maxVisible)),
@@ -109,8 +111,8 @@ export default function CompactLeaguePicker({
             ))}
           </select>
         </div>
-
         {/* Slutspel/kval */}
+        {hasPlayoffLeagues && (
         <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
           <input
             id="slutspel"
@@ -123,8 +125,8 @@ export default function CompactLeaguePicker({
             Visa slutspel/kval
           </label>
         </div>
+        )}
       </div>
-
       {/* Snabbval */}
       {filteredItems.length > 1 && (
         <div className="mt-3">

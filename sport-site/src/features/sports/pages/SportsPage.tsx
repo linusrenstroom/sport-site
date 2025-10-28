@@ -1,3 +1,4 @@
+// src/features/sports/pages/SportsPage.tsx
 import { useState, useEffect } from "react";
 import {
   useAllTeams,
@@ -151,15 +152,10 @@ export default function SportsPage() {
       </header>
 
       {/* === 🏟️ Huvudinnehåll === */}
-      <main
-        className={styles.layout}
-        key={`layout-${selectedSportId}-${selectedLeagueId ?? "none"}`} // 🔑 Nyckel för att tvinga omrendering
-      >
+      {/* Viktigt: inga key-props som beror på selectedLeagueId så att pickern inte remountas */}
+      <main className={styles.layout}>
         {/* --- Vänster kolumn: ligor + senaste matcher --- */}
-        <div
-          className={styles.stack}
-          key={`left-${selectedSportId}-${selectedLeagueId ?? "none"}`}
-        >
+        <div className={styles.stack}>
           <CompactLeaguePicker
             items={leagues.data ?? []}
             loading={leagues.loading}
@@ -185,16 +181,14 @@ export default function SportsPage() {
         {/* --- Höger kolumn: tabell eller slutspel --- */}
         {showPlayoffs ? (
           <PlayoffList
-            key={`playoffs-${selectedSportId}-${selectedLeagueId ?? "none"}`}
             groupedItems={selectedLeagueId ? groupedEvents : []}
             loading={events.loading}
             error={events.err}
             leagueId={selectedLeagueId ?? undefined}
-            disabled={events.loading || (!selectedLeagueId)}
+            disabled={events.loading || !selectedLeagueId}
           />
         ) : (
           <TeamList
-            key={`teams-${selectedSportId}-${selectedLeagueId ?? "none"}`}
             items={selectedLeagueId ? teams.data ?? [] : []} // ❗ Visa inget om ingen liga vald
             loading={teams.loading}
             error={teams.err}
