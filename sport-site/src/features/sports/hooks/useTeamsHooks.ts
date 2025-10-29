@@ -68,9 +68,13 @@ export function useAllTeams() {
         for (const league of allLeagues) {
           try {
             const teamsRes = await SportsApi.teamsByLeague(league.id);
-            const teams = Array.isArray(teamsRes)
-              ? teamsRes
-              : (teamsRes as any)?.teams ?? [];
+const standings = teamsRes?.groups?.[0]?.standings ?? [];
+
+const teams = standings.map((item: any) => ({
+  id: item.team.id,
+  name: item.team.name,
+  logos: item.team.logos,
+}));
 
             const seasonName =
               (league as any)?.season?.name ??
@@ -158,38 +162,72 @@ export function useAllTeams() {
 
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<Error | null>(null);
 
   useEffect(() => {
-    let live = true;
+    let active = true;
     if (!leagueId) {
       setData([]);
-      setErr(null);
-      setLoading(false);
       return;
     }
 
     (async () => {
+      setLoading(true);
       try {
-        setLoading(true);
+        // 1️⃣ Hämta standings
         const res = await SportsApi.teamsByLeague(leagueId);
-        if (!live) return;
-        setData(pickList<Team>(res, "teams"));
+        const standings = res?.groups?.[0]?.standings ?? [];
+
+        if (standings.length > 0) {
+          const parsed = standings.map((item: any) => {
+            const stat = (name: string) =>
+              item.stats?.find((s: any) => s.name === name)?.value ?? "-";
+
+            return {
+              id: item.team.id,
+              name: item.team.name,
+              position: item.position,
+              logos: item.team.logos,
+              gamesPlayed: stat("gp"),
+              points: stat("pts"),
+              goalDifference: stat("gd"),
+              won: stat("w"),
+              draw: stat("d"),
+              loss: stat("l"),
+            };
+          });
+          if (active) setData(parsed);
+          return;
+        }
+
+        // 2️⃣ Om ingen standings-data: fallback till events
+        const fallback = await SportsApi.leagueEvents(leagueId);
+        const teams: Team[] = [];
+
+        fallback?.events?.forEach((event: any) => {
+          teams.push({
+            id: event.homeTeam.id,
+            name: event.homeTeam.name,
+            opponent: event.visitingTeam.name,
+            homeScore: event.homeTeamScore,
+            awayScore: event.visitingTeamScore,
+            logos: event.homeTeam.logos,
+          });
+        });
+
+        if (active) setData(teams);
       } catch (e) {
-        if (live) setErr(e as Error);
+        if (active) setErr(e as Error);
       } finally {
-        if (live) setLoading(false);
+        if (active) setLoading(false);
       }
     })();
+
     return () => {
-      live = false;
+      active = false;
     };
   }, [leagueId]);
 
   return { data, loading, err };
 }
-
-
-
-

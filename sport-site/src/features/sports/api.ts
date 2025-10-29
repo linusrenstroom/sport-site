@@ -80,59 +80,12 @@ export const SportsApi = {
   leaguesBySport: (sportId: string | number): Promise<League[]> =>
     api<League[]>(`/leagues?sport=${sportId}`).then((res) => res ?? []),
 
-  teamsByLeague: async (leagueId: string | number): Promise<Team[]> => {
-    try {
-      const res = await api<any>(`/leagues/${leagueId}/standings`);
-      const standings = res?.groups?.[0]?.standings;
-      if (standings && standings.length > 0) {
-        return standings.map((item: any) => {
-          const stats = item.stats || [];
-          const gp = stats.find((s: any) => s.name === "gp")?.value ?? "-";
-          const pts = stats.find((s: any) => s.name === "pts")?.value ?? "-";
-          const gd = stats.find((s: any) => s.name === "gd")?.value ?? "-";
-          const w = stats.find((s: any) => s.name === "w")?.value ?? "-";
-
-          const d = stats.find((s: any) => s.name === "d")?.value ?? "-";
-          const l = stats.find((s: any) => s.name === "l")?.value ?? "-";
-
-
-          return {
-            id: item.team.id,
-            name: item.team.name,
-            position: item.position,
-            logos: item.team.logos,
-            gamesPlayed: gp,
-            points: pts,
-            goalDifference: gd,
-            won: w,
-            draw: d,
-            loss: l,
-          };
-        });
-      }
-    } catch (err) {
-      // ignorera 404
-    }
-
-    // fallback: hämta events och skapa matcher med resultat
-    const eventsRes = await api<any>(`/leagues/${leagueId}/events`);
-    const teams: Team[] = [];
-
-    eventsRes?.events?.forEach((event: any) => {
-      // Hemlag
-      teams.push({
-        id: event.homeTeam.id,
-        name: event.homeTeam.name,
-        opponent: event.visitingTeam.name,
-        homeScore: event.homeTeamScore,       // ⬅️ lägg poäng
-        awayScore: event.visitingTeamScore,   // ⬅️ lägg poäng
-      });
-      // Bortalag
-
-    });
-
-    return teams;
-  },
+  teamsByLeague: async (leagueId: string | number) => {
+  return await api<any>(`/leagues/${leagueId}/standings`);
+},
+leagueEvents: async (leagueId: string | number) => {
+  return await api<any>(`/leagues/${leagueId}/events`);
+},
 
   leagueSeasons: (leagueId: string | number): Promise<string[]> =>
     api<string[]>(`/leagues/${leagueId}/seasons`).then((res) => res ?? []),
