@@ -326,3 +326,44 @@
   background-color: #1e293b !important;
   color: #f9fafb !important;
 }
+
+/* ==============================
+   🚻 GENDER TOGGLE – ACTIVE STATE
+   – gör vald knapp tydlig i både ljus & mörk
+============================== */
+
+/* Bas: liten “pop” och ring när knappen är aktiv */
+.gender-toggle button[aria-pressed="true"] {
+  transform: scale(1.03);
+  font-weight: 700;
+}
+
+/* LIGHT THEME */
+:root[data-theme='light'] .gender-toggle button[aria-pressed="true"][data-variant="women"] {
+  background-color: #db2777 !important; /* pink-600 */
+  border-color: #be185d !important;     /* pink-700 */
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35); /* pink-500 ring */
+}
+
+:root[data-theme='light'] .gender-toggle button[aria-pressed="true"][data-variant="men"] {
+  background-color: #2563eb !important; /* blue-600 */
+  border-color: #1d4ed8 !important;     /* blue-700 */
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); /* blue-500 ring */
+}
+
+/* DARK THEME – lite mörkare nyanser för bättre kontrast */
+:root[data-theme='dark'] .gender-toggle button[aria-pressed="true"][data-variant="women"] {
+  background-color: #be185d !important; /* pink-700 */
+  border-color: #db2777 !important;     /* pink-600 */
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35);
+}
+
+:root[data-theme='dark'] .gender-toggle button[aria-pressed="true"][data-variant="men"] {
+  background-color: #1d4ed8 !important; /* blue-700 */
+  border-color: #2563eb !important;     /* blue-600 */
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+}

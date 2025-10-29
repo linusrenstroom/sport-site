@@ -97,14 +97,15 @@ export default function CompactLeaguePicker({
         <h3 className="text-lg font-semibold">Ligor och säsonger</h3>
 
         {/* 👇 Enkel “Dam/Herr”-växel */}
-        <div className="inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600">
+        <div className="gender-toggle inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600">
           <button
             type="button"
             aria-pressed={gender === "women"}
+            data-variant="women"
             onClick={() => onChangeGender("women")}
-            className={`px-4 py-1.5 font-medium transition-all duration-200 ${
+            className={`px-5 py-1.5 font-medium transition-all duration-200 ${
               gender === "women"
-                ? "bg-pink-600 text-white ring-2 ring-pink-300"
+                ? "ring-2 ring-pink-300" // får färg via CSS ovan
                 : "bg-gray-100 text-gray-700 hover:bg-pink-50 dark:bg-gray-700 dark:hover:bg-gray-600"
             }`}
           >
@@ -114,10 +115,11 @@ export default function CompactLeaguePicker({
           <button
             type="button"
             aria-pressed={gender === "men"}
+            data-variant="men"
             onClick={() => onChangeGender("men")}
-            className={`px-4 py-1.5 font-medium border-l border-gray-300 dark:border-gray-600 transition-all duration-200 ${
+            className={`px-5 py-1.5 font-medium border-l border-gray-300 dark:border-gray-600 transition-all duration-200 ${
               gender === "men"
-                ? "bg-blue-600 text-white ring-2 ring-blue-300"
+                ? "ring-2 ring-blue-300" // får färg via CSS ovan
                 : "bg-gray-100 text-gray-700 hover:bg-blue-50 dark:bg-gray-700 dark:hover:bg-gray-600"
             }`}
           >
