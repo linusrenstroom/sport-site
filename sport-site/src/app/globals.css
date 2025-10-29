@@ -1,33 +1,87 @@
 @import "tailwindcss";
 
-/* === GLOBAL DARK/LIGHT THEME STYLES === */
+/* === GLOBAL LIGHT & DARK THEME STYLES === */
 
-/* ====== 🌓 DARK MODE BAS ====== */
+/* ==============================
+   ☀️ LIGHT MODE
+============================== */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='light'] body,
+:root[data-theme='light'] main,
+:root[data-theme='light'] section,
+:root[data-theme='light'] div {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Text & typografi */
+:root[data-theme='light'] h1,
+:root[data-theme='light'] h2,
+:root[data-theme='light'] h3,
+:root[data-theme='light'] h4,
+:root[data-theme='light'] h5,
+:root[data-theme='light'] h6,
+:root[data-theme='light'] p,
+:root[data-theme='light'] span,
+:root[data-theme='light'] label,
+:root[data-theme='light'] th,
+:root[data-theme='light'] td,
+:root[data-theme='light'] a {
+  color: #111827; /* Tailwind text-gray-900 */
+}
+
+/* Buttons */
+:root[data-theme='light'] button {
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: #111827;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+:root[data-theme='light'] button:hover {
+  background-color: #e5e7eb;
+}
+
+/* Inputs & selects */
+:root[data-theme='light'] input,
+:root[data-theme='light'] select,
+:root[data-theme='light'] textarea {
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+
+/* ==============================
+   🌙 DARK MODE
+============================== */
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
 
-/* Grundfärg för hela dark mode */
+/* Grundfärg */
 :root[data-theme='dark'] body {
-  background-color: #0f172a; /* nästan svart */
-  color: #f9fafb; /* vit text */
+  background-color: #0f172a;
+  color: #f9fafb;
   transition: background-color 0.3s, color 0.3s;
 }
 
-/* ====== 🧱 PANELER, SEKTIONSER, DIVAR ====== */
-:root[data-theme='dark'] .panel,
-:root[data-theme='dark'] .card,
-:root[data-theme='dark'] .box,
+/* Paneler, sektioner & divar */
 :root[data-theme='dark'] main,
 :root[data-theme='dark'] section,
 :root[data-theme='dark'] aside,
-:root[data-theme='dark'] div {
-  background-color: #1e293b; /* mörkgrå */
+:root[data-theme='dark'] div,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .box {
+  background-color: #1e293b;
   color: #f9fafb;
   border-color: #334155;
 }
 
-/* ====== 🔘 KNAPPAR ====== */
+/* Knappar */
 :root[data-theme='dark'] button {
   background-color: #1e293b;
   border: 1px solid #475569;
@@ -36,11 +90,11 @@
 }
 
 :root[data-theme='dark'] button:hover {
-  background-color: #334155; /* lite ljusare */
+  background-color: #334155;
   border-color: #64748b;
 }
 
-/* ====== ✏️ INPUTS, SELECTS, TEXTAREAS ====== */
+/* Inputs */
 :root[data-theme='dark'] input,
 :root[data-theme='dark'] select,
 :root[data-theme='dark'] textarea {
@@ -54,13 +108,13 @@
   color: #94a3b8;
 }
 
-/* Dropdown-menyer och optioner */
+/* Dropdown-menyer */
 :root[data-theme='dark'] option {
   background-color: #0f172a;
   color: #f9fafb;
 }
 
-/* ====== 🧭 RUBRIKER & TEXT ====== */
+/* Text */
 :root[data-theme='dark'] h1,
 :root[data-theme='dark'] h2,
 :root[data-theme='dark'] h3,
@@ -73,18 +127,14 @@
   color: #f9fafb;
 }
 
-/* ====== 📊 TABELLER ====== */
+/* Tabeller */
 :root[data-theme='dark'] table {
   background-color: #1e293b;
   color: #f9fafb;
   border-color: #334155;
 }
 
-:root[data-theme='dark'] th {
-  color: #f9fafb;
-  border-bottom: 1px solid #475569;
-}
-
+:root[data-theme='dark'] th,
 :root[data-theme='dark'] td {
   color: #f9fafb;
   border-bottom: 1px solid #334155;
@@ -94,25 +144,23 @@
   background-color: #273449;
 }
 
-/* ====== 🔗 LÄNKAR ====== */
+/* Länkar */
 :root[data-theme='dark'] a {
-  color: #60a5fa; /* blå */
+  color: #60a5fa;
 }
-
 :root[data-theme='dark'] a:hover {
   color: #93c5fd;
 }
 
-/* ====== ⚽ STÖD FÖR CSS-MODULER ====== */
-:root[data-theme='dark'] .teamName,
-:root[data-theme='dark'] .row,
-:root[data-theme='dark'] .posBadge {
-  color: #ffffff !important;
-  background-color: #1e293b;
-  border-color: #334155;
+/* Fokus & outlines */
+:root[data-theme='dark'] select:focus,
+:root[data-theme='dark'] input:focus,
+:root[data-theme='dark'] button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
-/* ====== 🎯 SPORTMENY (Dark Mode Fix) ====== */
+/* Sportmeny */
 :root[data-theme='dark'] .sportMenu {
   background-color: transparent;
   display: flex;
@@ -120,7 +168,7 @@
 }
 
 :root[data-theme='dark'] .sportMenu .button {
-  background-color: #1e293b; /* mörkgrå */
+  background-color: #1e293b;
   border: 1px solid #475569;
   color: #f9fafb;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
@@ -130,14 +178,13 @@
   background-color: #334155;
 }
 
-/* Aktiv sportknapp */
 :root[data-theme='dark'] .sportMenu .button.active {
-  background-color: #2563eb; /* blå highlight */
+  background-color: #2563eb;
   color: #ffffff !important;
   border-color: #3b82f6;
 }
 
-/* ====== 🌙 DARK MODE TOGGLE & HEADER ====== */
+/* Header & navigation */
 :root[data-theme='dark'] header,
 :root[data-theme='dark'] nav {
   background-color: #1e293b;
@@ -151,6 +198,7 @@
   color: #f9fafb;
 }
 
+/* Toggle-knapp */
 :root[data-theme='dark'] .theme-toggle {
   background-color: #1e293b;
   color: #f9fafb;
@@ -161,41 +209,28 @@
   gap: 0.5rem;
 }
 
-/* ====== 💫 SMÅ DETALJER ====== */
-:root[data-theme='dark'] select:focus,
-:root[data-theme='dark'] input:focus,
-:root[data-theme='dark'] button:focus {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
-}
-
-/* ====== 🩶 TAILWIND OVERRIDE FIXAR ====== */
-
-/* Gör att Tailwinds bg-white, bg-gray-50 m.m. blir mörka i dark mode */
+/* Tailwind overrides */
 :root[data-theme='dark'] .bg-white,
 :root[data-theme='dark'] .bg-gray-50,
 :root[data-theme='dark'] .bg-gray-100,
 :root[data-theme='dark'] .bg-slate-50,
 :root[data-theme='dark'] .bg-slate-100 {
-  background-color: #0f172a !important; /* nästan svart */
+  background-color: #0f172a !important;
   color: #f9fafb !important;
 }
 
-/* Gör att text-gray-* blir ljus i dark mode */
 :root[data-theme='dark'] .text-gray-700,
 :root[data-theme='dark'] .text-gray-800,
 :root[data-theme='dark'] .text-gray-900 {
   color: #f9fafb !important;
 }
 
-/* Gör så att kort/paneler inte sticker ut som ljusa rutor */
 :root[data-theme='dark'] .shadow-md,
 :root[data-theme='dark'] .shadow-lg {
   box-shadow: none !important;
   border: 1px solid #334155 !important;
 }
 
-/* Länkar i Tailwind-färg ska bli blåaktiga i dark mode */
 :root[data-theme='dark'] .text-indigo-600,
 :root[data-theme='dark'] .text-blue-600 {
   color: #60a5fa !important;
@@ -206,6 +241,9 @@
   color: #93c5fd !important;
 }
 
+/* ==============================
+   📅 REACT CALENDAR
+============================== */
 .react-calendar {
   border: none;
   background: white;
@@ -215,30 +253,31 @@
   font-family: system-ui, sans-serif;
 }
 
+/* Navigation */
 .react-calendar__navigation button {
   color: #374151;
   font-weight: 500;
 }
 
-/* gör navigationens label oklickbar */
 .react-calendar__navigation__label {
   pointer-events: none;
   cursor: default;
 }
 
+/* Tiles */
 .react-calendar__tile {
   padding: 0.6rem 0.2rem;
   border-radius: 0.5rem;
 }
 
-/* Datum med matcher */
+/* Matchdagar */
 .react-calendar__tile.has-match {
-  background-color: #dcfce7; /* ljusgrön */
+  background-color: #dcfce7;
   color: #166534;
   font-weight: 600;
 }
 
-/* Datum utan matcher */
+/* Ingen match */
 .react-calendar__tile.no-match {
   opacity: 0.4;
   color: #9ca3af;
@@ -251,26 +290,24 @@
   font-weight: 600;
 }
 
+/* Dark Mode – Calendar */
 :root[data-theme='dark'] .react-calendar {
-  background-color: #1e293b !important; /* mörkgrå bakgrund */
+  background-color: #1e293b !important;
   color: #f9fafb !important;
 }
 
-:root[data-theme='dark'] .react-calendar__navigation button {
-  color: #f9fafb !important; /* ljus text för pilar */
-}
-
+:root[data-theme='dark'] .react-calendar__navigation button,
 :root[data-theme='dark'] .react-calendar__navigation__label {
-  color: #f9fafb !important; /* gör rubriken synlig */
+  color: #f9fafb !important;
 }
 
 :root[data-theme='dark'] .react-calendar__tile {
-  color: #f9fafb !important;
   background-color: #1e293b !important;
+  color: #f9fafb !important;
 }
 
 :root[data-theme='dark'] .react-calendar__tile.has-match {
-  background-color: #14532d !important; /* mörkgrön ton */
+  background-color: #14532d !important;
   color: #bbf7d0 !important;
 }
 
@@ -279,16 +316,13 @@
   color: white !important;
 }
 
-/* Gäller både light och dark – gör disabled-label neutral */
+/* Disabled navigation button */
 .react-calendar__navigation button:disabled {
   background: transparent !important;
   color: inherit !important;
 }
 
-/* Dark mode: se till att disabled-label matchar mörk bakgrund */
 :root[data-theme='dark'] .react-calendar__navigation button:disabled {
-  background-color: #1e293b !important; /* samma som kalenderbakgrunden */
+  background-color: #1e293b !important;
   color: #f9fafb !important;
 }
-
-
