@@ -1,6 +1,6 @@
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { useEvents, useLatestLineup, usePlayers } from "../hooks";
+import { useEvents, useLatestLineup, usePlayers } from "../hooks/index";
 import PlayerList from "../components/lists/PlayerList";
 import Lineup from "../components/Lineup";
 import {
@@ -10,17 +10,8 @@ import {
   groupLineupByFormation,
 } from "../filters/useEventFilters";
 import EventList from "../components/lists/EventList";
+import type {LocState} from "../types/LocState"
 
-type LocState = {
-  teamId?: string | number;
-  teamName?: string;
-  leagueId?: string | number;
-  sportId?: string | number;
-  leagueName?: string;
-  sportName?: string;
-  gender?: string;
-  logoUrl?: string | null;
-};
 
 export default function TeamPage() {
   const { teamId: paramTeamId } = useParams();

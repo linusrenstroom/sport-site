@@ -1,4 +1,4 @@
-export type GameEvent = {
+export type GameEvent= {
   id: number;
   status: "SCHEDULED" | "ONGOING" | "FINISHED" | string;
   startDate: string;
