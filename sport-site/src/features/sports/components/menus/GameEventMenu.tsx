@@ -1,7 +1,12 @@
 // src/features/sports/components/GameEventMenu.tsx
 import { useNavigate, useLocation } from "react-router-dom";
 
-export default function GameEventMenu() {
+type Props = {
+  activeTab: "events" | "stats" | "comments";
+  onTabChange: (tab: "events" | "stats") => void;
+};
+
+export default function GameEventMenu({ activeTab, onTabChange }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -21,7 +26,6 @@ export default function GameEventMenu() {
 
   return (
     <nav className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
-      {/* Tillbaka-knapp */}
       <button
         onClick={handleBack}
         className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-indigo-600 transition"
@@ -29,16 +33,24 @@ export default function GameEventMenu() {
         <span className="text-lg">←</span> Tillbaka till schema
       </button>
 
-      {/* Meny / knappar */}
       <div className="flex gap-3">
-        <button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-700 transition">
+        <button
+          onClick={() => onTabChange("events")}
+          className={`px-3 py-1.5 rounded-lg text-sm transition ${activeTab === "events"
+              ? "bg-indigo-600 text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+        >
           Händelser
         </button>
-        <button className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-sm hover:bg-gray-200 transition">
+        <button
+          onClick={() => onTabChange("stats")}
+          className={`px-3 py-1.5 rounded-lg text-sm transition ${activeTab === "stats"
+              ? "bg-indigo-600 text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+        >
           Statistik
-        </button>
-        <button className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-sm hover:bg-gray-200 transition">
-          Kommentarer
         </button>
       </div>
     </nav>

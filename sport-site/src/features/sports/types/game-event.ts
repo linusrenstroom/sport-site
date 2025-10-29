@@ -1,4 +1,4 @@
-export type GameEvent= {
+export type GameEvent = {
   id: number;
   status: "SCHEDULED" | "ONGOING" | "FINISHED" | string;
   startDate: string;
@@ -48,6 +48,7 @@ export type GameEvent= {
     spectators?: number;
   };
 
+  //Info för händelse schema
   gameEvents?: {
     minute: number;
     type: string;
@@ -61,12 +62,12 @@ export type GameEvent= {
       name?: string;
     };
 
-    inPlayer?:{
+    inPlayer?: {
       name?: string;
     }
 
-    outPlayer?:{
-      name?:string;
+    outPlayer?: {
+      name?: string;
     }
 
     assistingPlayers?: {
@@ -87,6 +88,47 @@ export type GameEvent= {
       };
     };
   }[];
+
+  //Statistik för matchen
+  statistics?: {
+
+    ballPossession?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    shotsOnGoal?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    freeKicks?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    cornerKicks?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    offsides?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    goalkeeperSaves?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+    fouls?: {
+      homeTeam?: number
+      visitingTeam?: number
+    }
+
+
+  }
 
   periodResults?: {
     homeScore: number;
