@@ -5,12 +5,12 @@ import type { Team } from "../types/teams";
 
 // ======== Typer ========
 export type TeamWithMeta = Team & {
-  leagueName?: string;
-  sportName?: string;
+  leagueName?: string | null;
+  sportName?: string | null;
   seasonName?: string;
   logoUrl?: string | null;
-  gender?: string;
-  leagueId?: string | number;
+  gender?: Team["gender"] | string | null;
+  leagueId?: string | number | null;
 };
 
 // ======== Hjälpfunktioner ========
@@ -27,6 +27,13 @@ function seasonWeight(s?: string) {
   const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
   return nums.length ? Math.max(...nums) : -Infinity;
 }
+
+const inferGender = (name?: string | null): Team["gender"] => {
+  const lc = (name ?? "").toLowerCase();
+  if (/dam|women/.test(lc)) return "women";
+  if (/herr|men|shl|allsvenskan/.test(lc)) return "men";
+  return null;
+};
 
 // ======================================================
 // 🟢 useAllTeams — hämtar alla sporter, ligor och lag
@@ -73,13 +80,13 @@ export function useAllTeams() {
         for (const league of allLeagues) {
           try {
             const teamsRes = await SportsApi.teamsByLeague(league.id);
-const standings = teamsRes?.groups?.[0]?.standings ?? [];
+            const standings = teamsRes?.groups?.[0]?.standings ?? [];
 
-const teams = standings.map((item: any) => ({
-  id: item.team.id,
-  name: item.team.name,
-  logos: item.team.logos,
-}));
+            const teams = standings.map((item: any) => ({
+              id: item.team.id,
+              name: item.team.name,
+              logos: item.team.logos,
+            }));
 
             const seasonName =
               (league as any)?.season?.name ??
@@ -113,7 +120,7 @@ const teams = standings.map((item: any) => ({
 
               const effectiveClass = rawClass ?? heuristicClass;
 
-              let gender: string = "unknown";
+              let gender: Team["gender"] | "unknown" = "unknown";
               switch (effectiveClass) {
                 case "MEN":
                   gender = "men";
@@ -139,7 +146,7 @@ const teams = standings.map((item: any) => ({
                 sportName: league.sportName,
                 seasonName,
                 gender,
-                logoUrl: t.logos?.small ?? null,
+                logoUrl: (t as any).logos?.small ?? null,
               });
             });
           } catch (e) {
@@ -164,7 +171,7 @@ const teams = standings.map((item: any) => ({
 }
 
 // ======================================================
-// 🟡 useTeams — hämtar lag för en specifik liga
+// 🟡 useTeams — hämtar lag för en specifik liga (med metadata)
 // ======================================================
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
@@ -181,14 +188,61 @@ export function useTeams(leagueId: string | number | null) {
     (async () => {
       setLoading(true);
       try {
-        // 1️⃣ Hämta standings
         const res = await SportsApi.teamsByLeague(leagueId);
         const standings = res?.groups?.[0]?.standings ?? [];
 
+        // ——— meta från svaret (plocka från flera möjliga fält)
+        const leagueName: string | null =
+          res?.league?.name ??
+          res?.groups?.[0]?.name ??
+          res?.competition?.name ??
+          null;
+
+        const sportName: string | null =
+          res?.sport?.name ??
+          res?.league?.sport?.name ??
+          (res as any)?.sportName ??
+          null;
+
+        // Hjälpare: arrifiera ev. sträng -> [sträng]
+        const arr = (v: any) => (Array.isArray(v) ? v : v ? [v] : []);
+
+        // Heuristik: kön från teamClass/leagueClass och fallback från liganamn
+        const genderFromLeagueName = (name?: string | null): Team["gender"] => {
+          const lc = (name ?? "").toLowerCase();
+          if (/dam|women/.test(lc)) return "women";
+          if (/herr|men|shl|allsvenskan/.test(lc)) return "men";
+          return null;
+        };
+
+        const mapClassToGender = (cls?: string | null): Team["gender"] => {
+          switch (cls) {
+            case "MEN": return "men";
+            case "WOMEN": return "women";
+            case "BOYS": return "boys";
+            case "GIRLS": return "girls";
+            case "MIX": return "mixed";
+            default: return null;
+          }
+        };
+
+        // Ev. league-level klass
+        const leagueClass =
+          arr(res?.league?.teamClass)[0] ??
+          arr(res?.groups?.[0]?.teamClass)[0] ??
+          null;
+
         if (standings.length > 0) {
-          const parsed = standings.map((item: any) => {
+          const parsed: Team[] = standings.map((item: any) => {
             const stat = (name: string) =>
               item.stats?.find((s: any) => s.name === name)?.value ?? "-";
+
+            // team-level klass prioriteras över league-level
+            const teamClass = arr(item?.team?.teamClass)[0] ?? null;
+            const rawClass = teamClass ?? leagueClass ?? null;
+
+            const gender =
+              mapClassToGender(rawClass) ?? genderFromLeagueName(leagueName);
 
             return {
               id: item.team.id,
@@ -201,16 +255,37 @@ export function useTeams(leagueId: string | number | null) {
               won: stat("w"),
               draw: stat("d"),
               loss: stat("l"),
+
+              // 🔻 komplett metadata
+              leagueId,
+              leagueName,
+              sportName,
+              gender,
+              logoUrl: item.team.logos?.small ?? null,
             };
           });
+
           if (active) setData(parsed);
           return;
         }
 
-        // 2️⃣ Om ingen standings-data: fallback till events
+        // ——— Fallback via events om standings saknas
         const fallback = await SportsApi.leagueEvents(leagueId);
-        const teams: Team[] = [];
 
+        const fbLeagueName: string | null =
+          fallback?.league?.name ?? fallback?.competition?.name ?? null;
+
+        const fbSportName: string | null =
+          fallback?.sport?.name ??
+          (fallback as any)?.sportName ??
+          sportName ?? // ta ev. tidigare
+          null;
+
+        const fbGender =
+          genderFromLeagueName(fbLeagueName) ??
+          genderFromLeagueName(leagueName);
+
+        const teams: Team[] = [];
         fallback?.events?.forEach((event: any) => {
           teams.push({
             id: event.homeTeam.id,
@@ -219,6 +294,12 @@ export function useTeams(leagueId: string | number | null) {
             homeScore: event.homeTeamScore,
             awayScore: event.visitingTeamScore,
             logos: event.homeTeam.logos,
+
+            leagueId,
+            leagueName: fbLeagueName ?? leagueName ?? null,
+            sportName: fbSportName,
+            gender: fbGender,
+            logoUrl: event.homeTeam.logos?.small ?? null,
           });
         });
 
@@ -229,7 +310,6 @@ export function useTeams(leagueId: string | number | null) {
         if (active) setLoading(false);
       }
     })();
-
 
     return () => {
       active = false;

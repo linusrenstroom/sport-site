@@ -1,19 +1,32 @@
+// types/teams.ts
 export type Team = {
   id: string | number;
   name: string;
-  leagueId?: string | number;
+
+  // --- Grundläggande kopplingar ---
+  leagueId?: string | number | null;
+  leagueName?: string | null;     // 🧩 Nytt
+  sportName?: string | null;      // ändrad till string | null för konsekvens
+  seasonName?: string;
+
+  // --- Tabell och statistik ---
   position?: number;
-  opponent?: string;          // ⬅️ Nytt fält: motståndarlag
-  logos?: { small?: string };
-  homeScore?: number;          // ⬅️ Nytt fält: lagets poäng
-  awayScore?: number;          // ⬅️ Nytt fält: motståndarens poäng
   gamesPlayed?: string | number;
   points?: string | number;
   goalDifference?: string | number;
   won?: string | number;
   draw?: string | number;
   loss?: string | number;
-  sportName?: string | number;
-  gender?: string;
-  seasonName?: string;
+
+  // --- Logotyper ---
+  logos?: { small?: string | null };
+  logoUrl?: string | null;        // 🧩 Nytt – används av TeamList/TeamPage
+
+  // --- Matchinfo (för slutspel/events) ---
+  opponent?: string;
+  homeScore?: number;
+  awayScore?: number;
+
+  // --- Metadata ---
+  gender?: "men" | "women" | "boys" | "girls" | "mixed" | "unknown" | null; // 🔒 tydligare typ
 };

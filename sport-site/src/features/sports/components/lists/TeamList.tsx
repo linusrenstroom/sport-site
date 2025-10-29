@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"; // 🧩 lade till useEffect
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Team } from "../../types/teams";
 
@@ -8,7 +8,7 @@ type TeamListProps = {
   error?: Error | null;
   disabled?: boolean;
   leagueId?: string | number;
-  searchQuery?: string; // 🧩 nytt — används för att visa feedback när man söker
+  searchQuery?: string;
   sportId?: string | number;
 };
 
@@ -18,19 +18,34 @@ export default function TeamList({
   error = null,
   disabled = false,
   leagueId,
-  searchQuery = "", // 🧩 nytt defaultvärde
+  searchQuery = "",
   sportId,
 }: TeamListProps) {
   const navigate = useNavigate();
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   const isPlayoff = items.some((t) => t.opponent);
 
-  // 🧩 liten effekt för att animera bakgrundsloggan vid sökning (valfritt)
   useEffect(() => {
     if (searchQuery) {
       setBgUrl(null);
     }
   }, [searchQuery]);
+
+  // 🧩 FIX: gemensam navigeringsfunktion
+  const handleNavigate = (t: any) => {
+    navigate(`/teams/${t.id}`, {
+      state: {
+        teamId: t.id,
+        teamName: t.name,
+        leagueId,
+        sportId,
+        logoUrl: t.logos?.small ?? null,
+        gender: t.gender ?? null,
+        leagueName: t.leagueName ?? null,
+        sportName: t.sportName ?? null,
+      },
+    });
+  };
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-2xl bg-white shadow-sm">
@@ -48,12 +63,10 @@ export default function TeamList({
         {isPlayoff ? "Slutspel" : "Tabell"}
       </h3>
 
-      {/* Status */}
       {disabled && <p className="opacity-70">Välj en liga.</p>}
       {!disabled && loading && <p>Laddar…</p>}
       {!disabled && error && <p className="text-red-600">Fel: {error.message}</p>}
 
-      {/* 🧩 Feedback vid sökning */}
       {!disabled && !loading && !error && items.length === 0 && searchQuery && (
         <p className="text-sm text-gray-500 italic">
           Inga lag matchade sökningen “{searchQuery}”.
@@ -63,7 +76,6 @@ export default function TeamList({
       {/* === TABELL (ej slutspel) === */}
       {!disabled && !loading && !error && !isPlayoff && items.length > 0 && (
         <div className="w-full overflow-x-auto">
-          {/* Rubriker */}
           <div className="hidden sm:grid sm:grid-cols-12 text-gray-500 text-sm font-semibold border-b border-gray-300 pb-2 mb-2">
             <div className="col-span-6 pl-2">Lag</div>
             <div className="col-span-1 text-center">M</div>
@@ -79,16 +91,12 @@ export default function TeamList({
               <li key={t.id}>
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(`/teams/${t.id}`, {
-                      state: { teamName: t.name, leagueId, sportId},
-                    })
-                  }
+                  // 🧩 FIX: använd gemensam navigate-funktion
+                  onClick={() => handleNavigate(t)}
                   onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
                   onMouseLeave={() => setBgUrl(null)}
                   className="w-full flex flex-col sm:grid sm:grid-cols-12 items-center gap-2 sm:gap-0 text-left px-2 py-2 rounded-lg hover:bg-gray-50 transition-all duration-150 active:scale-[0.99]"
                 >
-                  {/* Laginfo */}
                   <div className="flex items-center col-span-6 gap-2 min-w-0">
                     {t.position && (
                       <span className="text-sm text-gray-500 font-medium w-6 text-center">
@@ -107,7 +115,6 @@ export default function TeamList({
                     </span>
                   </div>
 
-                  {/* Statistikkolumner */}
                   <div className="flex justify-between w-full sm:hidden text-sm text-gray-600">
                     <span>M: {t.gamesPlayed ?? "-"}</span>
                     <span>+/−: {t.goalDifference ?? "-"}</span>
@@ -138,11 +145,8 @@ export default function TeamList({
             <li key={t.id + (t.opponent || "")}>
               <button
                 type="button"
-                onClick={() =>
-                  navigate(`/teams/${t.id}`, {
-                    state: { teamName: t.name, leagueId, sportId },
-                  })
-                }
+                // 🧩 FIX: använd gemensam navigate-funktion
+                onClick={() => handleNavigate(t)}
                 onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
                 onMouseLeave={() => setBgUrl(null)}
                 className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-gray-100 bg-white shadow-sm hover:shadow-md transition-all duration-150 hover:bg-gray-50"
