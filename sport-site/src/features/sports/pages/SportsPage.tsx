@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  useAllTeams,
+  useFilteredTeams,
   useLeagues,
   useSports,
   useTeams,
@@ -19,13 +19,6 @@ import type { EventItem } from "../types/event-item";
 import type { DataHook } from "../types/datahook";
 import { getLatestFinished, groupPlayoffEvents } from "../filters/useEventFilters";
 import { useLocation, useNavigate } from "react-router-dom";
-
-// 🧮 Hjälpfunktion: för att välja senaste säsongen
-function seasonWeight(s?: string) {
-  if (!s) return -Infinity;
-  const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
-  return nums.length ? Math.max(...nums) : -Infinity;
-}
 
 export default function SportsPage() {
   const loc = useLocation() as {
@@ -53,34 +46,14 @@ export default function SportsPage() {
   const sports: DataHook<Sport> = useSports();
   const leagues: DataHook<League> = useLeagues(selectedSportId);
   const teams: DataHook<Team> = useTeams(selectedLeagueId);
-  const allTeams: DataHook<Team> = useAllTeams();
   const events: DataHook<EventItem> = useEvents(selectedLeagueId);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { filteredTeams, loading: searchLoading, err: searchErr } =
+    useFilteredTeams(searchQuery);
 
   // ✅ Förhindra att gamla data visas när ingen liga är vald
   const past3 = selectedLeagueId ? getLatestFinished(events.data ?? [], 3) : [];
   const groupedEvents = selectedLeagueId ? groupPlayoffEvents(events.data ?? []) : [];
-
-  // === 🔍 Sökhantering ===
-  const query = searchQuery.trim().toLowerCase();
-  const filteredRaw = (allTeams.data ?? []).filter((team: any) => {
-    if (!query) return false;
-    const name = (team?.name ?? "").toLowerCase();
-    return name.includes(query);
-  });
-
-  const dedupMap = new Map<string, any>();
-  for (const t of filteredRaw) {
-    const key = `${(t?.name ?? "").toLowerCase()}__${t?.sportName ?? ""}__${t?.gender ?? ""}`;
-    const prev = dedupMap.get(key);
-    if (!prev) {
-      dedupMap.set(key, t);
-    } else {
-      const wPrev = seasonWeight(prev?.seasonName);
-      const wCurr = seasonWeight(t?.seasonName);
-      if (wCurr > wPrev) dedupMap.set(key, t);
-    }
-  }
-  const filteredTeams = Array.from(dedupMap.values());
 
   // === 🧭 Navigering till TeamPage ===
   const handleSelectTeam = (team: any) => {
@@ -118,33 +91,33 @@ export default function SportsPage() {
         {/* 🔍 Sökfält */}
         <div className="w-full max-w-xs relative">
           <SearchBar
-            placeholder="Sök lag..."
-            onSearch={setSearchQuery}
-            results={filteredTeams.map((t: any) => ({
-              id: t.id,
-              name: `${t.name}${
-                t.gender
-                  ? ` (${
-                      t.gender === "men"
-                        ? "Herr"
-                        : t.gender === "women"
-                        ? "Dam"
-                        : t.gender === "boys"
-                        ? "Pojkar"
-                        : t.gender === "girls"
-                        ? "Flickor"
-                        : "Mix"
-                    })`
-                  : ""
-              }`,
-              sportName: t.sportName,
-              leagueName: t.leagueName,
-              logoUrl: t.logoUrl ?? t.logos?.small ?? null,
-              gender: t.gender,
-              leagueId: t.leagueId,
-            }))}
-            onSelectResult={handleSelectTeam}
-          />
+  placeholder="Sök lag..."
+  onSearch={setSearchQuery}
+  results={(filteredTeams ?? []).map((t: any) => ({
+    id: t.id,
+    name: `${t.name}${
+      t.gender
+        ? ` (${
+            t.gender === "men"
+              ? "Herr"
+              : t.gender === "women"
+              ? "Dam"
+              : t.gender === "boys"
+              ? "Pojkar"
+              : t.gender === "girls"
+              ? "Flickor"
+              : "Mix"
+          })`
+        : ""
+    }`,
+    sportName: t.sportName,
+    leagueName: t.leagueName,
+    logoUrl: t.logoUrl ?? t.logos?.small ?? null,
+    gender: t.gender,
+    leagueId: t.leagueId,
+  }))}
+  onSelectResult={handleSelectTeam}
+/>
         </div>
       </header>
 
