@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   useFilteredTeams,
   useLeagues,
@@ -21,6 +21,15 @@ import type { GenderFilter } from "../types/genderFilter";
 import { getLatestFinished, groupPlayoffEvents } from "../filters/useEventFilters";
 import { useLocation, useNavigate } from "react-router-dom";
 
+const PAGE_STATE_KEY = "sports/SportsPageState";
+
+type PersistedState = {
+  selectedSportId: string | number | null;
+  selectedLeagueId: string | number | null;
+  gender: GenderFilter;
+  showPlayoffs: boolean;
+  searchQuery: string;
+};
 
 export default function SportsPage() {
   const loc = useLocation() as {
@@ -28,46 +37,95 @@ export default function SportsPage() {
   };
   const navigate = useNavigate();
 
+  // === Lazy init från sessionStorage ELLER location.state ELLER default ===
+  const initial = useMemo<PersistedState>(() => {
+    if (typeof window === "undefined") {
+      return {
+        selectedSportId: loc.state?.sportId ?? null,
+        selectedLeagueId: loc.state?.leagueId ?? null,
+        gender: "all",
+        showPlayoffs: false,
+        searchQuery: "",
+      };
+    }
+    try {
+      const raw = sessionStorage.getItem(PAGE_STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PersistedState;
+        // Om location.state finns, låt den vinna över lagrat värde
+        return {
+          selectedSportId: loc.state?.sportId ?? parsed.selectedSportId ?? null,
+          selectedLeagueId: loc.state?.leagueId ?? parsed.selectedLeagueId ?? null,
+          gender: parsed.gender ?? "all",
+          showPlayoffs: parsed.showPlayoffs ?? false,
+          searchQuery: parsed.searchQuery ?? "",
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return {
+      selectedSportId: loc.state?.sportId ?? null,
+      selectedLeagueId: loc.state?.leagueId ?? null,
+      gender: "all",
+      showPlayoffs: false,
+      searchQuery: "",
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // bara vid första rendern
+
   // === State ===
   const [selectedSportId, setSelectedSportId] = useState<string | number | null>(
-    loc.state?.sportId ?? 1
+    initial.selectedSportId
   );
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | number | null>(
-    loc.state?.leagueId ?? null
+    initial.selectedLeagueId
   );
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showPlayoffs, setShowPlayoffs] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(initial.searchQuery);
+  const [showPlayoffs, setShowPlayoffs] = useState(initial.showPlayoffs);
+  const [gender, setGender] = useState<GenderFilter>(initial.gender);
 
-  const [gender, setGender] = useState<GenderFilter>("all");
-  // === Uppdatera state om man kommer tillbaka via Link ===
+  // === Persist vid ändring ===
   useEffect(() => {
-    if (loc.state?.sportId) setSelectedSportId(loc.state.sportId);
-    if (loc.state?.leagueId) setSelectedLeagueId(loc.state.leagueId);
-  }, [loc.state]);
+    if (typeof window === "undefined") return;
+    const toSave: PersistedState = {
+      selectedSportId,
+      selectedLeagueId,
+      gender,
+      showPlayoffs,
+      searchQuery,
+    };
+    try {
+      sessionStorage.setItem(PAGE_STATE_KEY, JSON.stringify(toSave));
+    } catch {
+      // ignore write errors
+    }
+  }, [selectedSportId, selectedLeagueId, gender, showPlayoffs, searchQuery]);
 
   // === Hooks ===
   const sports: DataHook<Sport> = useSports();
   const leagues: DataHook<League> = useLeagues(selectedSportId);
   const teams: DataHook<Team> = useTeams(selectedLeagueId);
   const events: DataHook<EventItem> = useEvents(selectedLeagueId);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { filteredTeams, loading: searchLoading, err: searchErr } =
     useFilteredTeams(searchQuery);
 
-  // ✅ Förhindra att gamla data visas när ingen liga är vald
-  const past3 = selectedLeagueId ? getLatestFinished(events.data ?? [], 3) : [];
-  const groupedEvents = selectedLeagueId ? groupPlayoffEvents(events.data ?? []) : [];
+  // ✅ Visa senaste bara när liga är vald
+  const past3 = useMemo(
+    () => (selectedLeagueId ? getLatestFinished(events.data ?? [], 3) : []),
+    [events.data, selectedLeagueId]
+  );
+  const groupedEvents = useMemo(
+    () => (selectedLeagueId ? groupPlayoffEvents(events.data ?? []) : []),
+    [events.data, selectedLeagueId]
+  );
 
   // === 🧭 Navigering till TeamPage ===
   const handleSelectTeam = (team: any) => {
-    const cleanName = (team.name ?? "").replace(
-    /\s*\((Herr|Dam|Pojkar|Flickor|Mix)\)\s*$/i,
-    ""
-  );
     navigate(`/teams/${team.id}`, {
       state: {
         teamId: team.id,
-        teamName: cleanName,
+        teamName: team.name,
         leagueId: team.leagueId,
         leagueName: team.leagueName,
         sportName: team.sportName,
@@ -78,7 +136,6 @@ export default function SportsPage() {
     });
   };
 
-  // === Render ===
   return (
     <>
       {/* === 🔝 Toppsektion med sportval & sök === */}
@@ -90,7 +147,10 @@ export default function SportsPage() {
           selectedSportIdIn={selectedSportId ?? ""}
           onChangeOut={(id) => {
             setSelectedSportId(id);
-            setSelectedLeagueId(null);
+            // behåll vald liga om den tillhör samma sport; annars nolla
+            setSelectedLeagueId((prev) =>
+              prev && leagues.data?.some((l) => l.id === prev) ? prev : null
+            );
             setShowPlayoffs(false);
           }}
         />
@@ -98,46 +158,40 @@ export default function SportsPage() {
         {/* 🔍 Sökfält */}
         <div className="w-full max-w-xs relative">
           <SearchBar
-  placeholder="Sök lag..."
-  onSearch={setSearchQuery}
-  results={(filteredTeams ?? []).map((t: any) => ({
-    id: t.id,
-    name: `${t.name}${
-      t.gender
-        ? ` (${
-            t.gender === "men"
-              ? "Herr"
-              : t.gender === "women"
-              ? "Dam"
-              : t.gender === "boys"
-              ? "Pojkar"
-              : t.gender === "girls"
-              ? "Flickor"
-              : "Mix"
-          })`
-        : ""
-    }`,
-    sportName: t.sportName,
-    leagueName: t.leagueName,
-    logoUrl: t.logoUrl ?? t.logos?.small ?? null,
-    gender: t.gender,
-    leagueId: t.leagueId,
-  }))}
-  onSelectResult={handleSelectTeam}
-/>
+            placeholder="Sök lag..."
+            onSearch={setSearchQuery}
+            results={(filteredTeams ?? []).map((t: any) => ({
+              id: t.id,
+              name: `${t.name}${
+                t.gender
+                  ? ` (${
+                      t.gender === "men"
+                        ? "Herr"
+                        : t.gender === "women"
+                        ? "Dam"
+                        : t.gender === "boys"
+                        ? "Pojkar"
+                        : t.gender === "girls"
+                        ? "Flickor"
+                        : "Mix"
+                    })`
+                  : ""
+              }`,
+              sportName: t.sportName,
+              leagueName: t.leagueName,
+              logoUrl: t.logoUrl ?? t.logos?.small ?? null,
+              gender: t.gender,
+              leagueId: t.leagueId,
+            }))}
+            onSelectResult={handleSelectTeam}
+          />
         </div>
       </header>
 
       {/* === 🏟️ Huvudinnehåll === */}
-      <main
-        className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start"
-        key={`layout-${selectedSportId}-${selectedLeagueId ?? "none"}`}
-      >
+      <main className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start">
         {/* --- Vänster kolumn: ligor + senaste matcher --- */}
-        <div
-          className="flex flex-col gap-4"
-          key={`left-${selectedSportId}-${selectedLeagueId ?? "none"}`}
-        >
+        <div className="flex flex-col gap-4">
           <CompactLeaguePicker
             items={leagues.data ?? []}
             loading={leagues.loading}
@@ -147,15 +201,14 @@ export default function SportsPage() {
             showPlayoffs={showPlayoffs}
             onTogglePlayoffs={(val) => {
               setShowPlayoffs(val);
-              setSelectedLeagueId(null);
+              // behåll nuvarande liga (ta inte bort den) – så tabellen/visningen består
+              // vill du nolla vid växling? sätt setSelectedLeagueId(null);
             }}
-
-             // 👇 NYTT: koppla könsknappen
             gender={gender}
             onChangeGender={(g) => {
               setGender(g);
-              // rensa nuvarande ligaval så dropdowns uppdateras snyggt
-              setSelectedLeagueId(null);
+              // BEHÅLL tabellen om möjligt; nolla inte selectedLeagueId här
+              // Om din dataset byts så att leagueId inte längre finns kan TeamList/EventList hantera tom data
             }}
           />
 
@@ -172,7 +225,6 @@ export default function SportsPage() {
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
           {showPlayoffs ? (
             <PlayoffList
-              key={`playoffs-${selectedSportId}-${selectedLeagueId ?? "none"}`}
               groupedItems={selectedLeagueId ? groupedEvents : []}
               loading={events.loading}
               error={events.err}
@@ -181,7 +233,6 @@ export default function SportsPage() {
             />
           ) : (
             <TeamList
-              key={`teams-${selectedSportId}-${selectedLeagueId ?? "none"}`}
               items={selectedLeagueId ? teams.data ?? [] : []}
               loading={teams.loading}
               error={teams.err}

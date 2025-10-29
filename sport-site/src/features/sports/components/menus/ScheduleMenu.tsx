@@ -1,11 +1,22 @@
 // src/features/schedule/components/ScheduleMenu.tsx
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
 
 export default function ScheduleMenu() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { sportId?: string | number; leagueId?: string | number } | null;
+  const leagueId = state?.leagueId;
+  const sportId = state?.sportId;
 
   const handleBack = () => {
-    navigate("/sports"); // 👈 alltid till SportsPage
+    // Om vi vet vilken liga det gällde, gå till schema för den
+    if (leagueId) {
+      navigate(`/sports`, { state: {sportId, leagueId}});
+    } else {
+      // Annars bara gå tillbaka i historiken
+      navigate(-1);
+    }
   };
 
   return (

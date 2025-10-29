@@ -21,14 +21,12 @@ export default function App() {
             path="/leagues/:leagueId/schedule"
             element={<LeagueSchedulePage />}
           />
+          <Route path="/sports/:leagueId" element={<SportsPage/>}/>
           <Route path="events/:eventId/matchfacts"
           element={<GameEventPage />}
           />
-
           <Route path="sports"
           element={<SportsPage />}/>
-
-          
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

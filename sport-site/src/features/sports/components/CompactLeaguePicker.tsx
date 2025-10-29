@@ -1,4 +1,3 @@
-// src/features/sports/components/CompactLeaguePicker.tsx
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { League } from "../types/leagues";
 import { useLeagueFilters } from "../filters/useLeagueFilters";
@@ -8,14 +7,18 @@ type Props = {
   items: League[];
   loading?: boolean;
   error?: Error | null;
-  onSelect?: (leagueId: League["id"]) => void;
+  onSelect?: (leagueId: League["id"] | null) => void;
   selectedLeagueIdIn?: League["id"] | null;
   showPlayoffs: boolean;
   onTogglePlayoffs: (value: boolean) => void;
   maxVisible?: number;
   gender: GenderFilter;
   onChangeGender: (value: GenderFilter) => void;
+  autoPick?: boolean; // default true
+  persistenceKey?: string; // default "sports/compactLeaguePicker"
 };
+
+const DEFAULT_PERSISTENCE_KEY = "sports/compactLeaguePicker";
 
 export default function CompactLeaguePicker({
   items = [],
@@ -28,6 +31,8 @@ export default function CompactLeaguePicker({
   maxVisible = 3,
   gender,
   onChangeGender,
+  autoPick = true,
+  persistenceKey = DEFAULT_PERSISTENCE_KEY,
 }: Props) {
   const hasPlayoffLeagues = items?.some((l) => /(Final|Kval)/i.test(l.name));
   const [showAll, setShowAll] = useState(false);
@@ -42,37 +47,176 @@ export default function CompactLeaguePicker({
     setSelectedSeason,
   } = useLeagueFilters(items, showPlayoffs, gender);
 
-  // 🔒 Säkert autoval – undvik loopar och dubbelval
   const lastAutoPickRef = useRef<League["id"] | null>(null);
+  const lastSelectedIdRef = useRef<League["id"] | null>(null);
+  const selectionOriginRef = useRef<"auto" | "quick" | "external" | null>(null);
+  const hasHydratedRef = useRef(false);
 
+  const filtersAreNeutral =
+    (selectedMainLeague ?? "") === "" && (selectedSeason ?? "") === "";
+
+  // 🔧 NYTT: Rensa vald liga om den inte finns i listan (t.ex. när man växlar slutspel/ligor)
   useEffect(() => {
-    if (!filteredItems.length) return;
+    if (!hasHydratedRef.current) return;
+    if (!selectedLeagueIdIn) return;
+    const exists = filteredItems.some((l) => l.id === selectedLeagueIdIn);
+    if (!exists) {
+      lastAutoPickRef.current = null;
+      selectionOriginRef.current = null;
+      onSelect?.(null);
+    }
+  }, [filteredItems, selectedLeagueIdIn, onSelect]);
 
-    // välj helst en som sannolikt har tabell
+  // --- HYDRERING VID MOUNT ---
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = sessionStorage.getItem(persistenceKey);
+      if (!raw) {
+        hasHydratedRef.current = true;
+        return;
+      }
+      const parsed = JSON.parse(raw) as {
+        selectedMainLeague?: string;
+        selectedSeason?: string;
+        gender?: GenderFilter;
+        showPlayoffs?: boolean;
+        selectedLeagueId?: string | null;
+        showAll?: boolean;
+      };
+
+      if (typeof parsed.selectedMainLeague === "string") {
+        setSelectedMainLeague(parsed.selectedMainLeague);
+      }
+      if (typeof parsed.selectedSeason === "string") {
+        setSelectedSeason(parsed.selectedSeason);
+      }
+      if (typeof parsed.gender === "string" && parsed.gender !== gender) {
+        onChangeGender(parsed.gender as GenderFilter);
+      }
+      if (typeof parsed.showPlayoffs === "boolean" && parsed.showPlayoffs !== showPlayoffs) {
+        onTogglePlayoffs(parsed.showPlayoffs);
+      }
+      if (typeof parsed.showAll === "boolean") {
+        setShowAll(parsed.showAll);
+      }
+
+      if (parsed.hasOwnProperty("selectedLeagueId")) {
+        selectionOriginRef.current = "external";
+        onSelect?.((parsed.selectedLeagueId as League["id"] | null) ?? null);
+      }
+    } catch {
+      // ignore
+    } finally {
+      hasHydratedRef.current = true;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // --- SPARA VID ÄNDRING ---
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const toSave = {
+        selectedMainLeague: selectedMainLeague ?? "",
+        selectedSeason: selectedSeason ?? "",
+        gender,
+        showPlayoffs,
+        selectedLeagueId: selectedLeagueIdIn ?? null,
+        showAll,
+      };
+      sessionStorage.setItem(persistenceKey, JSON.stringify(toSave));
+    } catch {
+      // ignore
+    }
+  }, [
+    selectedMainLeague,
+    selectedSeason,
+    gender,
+    showPlayoffs,
+    selectedLeagueIdIn,
+    showAll,
+    persistenceKey,
+  ]);
+
+  // Synka dropdowns endast för auto/external och om filtren är neutrala
+  useEffect(() => {
+    if (!selectedLeagueIdIn) return;
+    if (!hasHydratedRef.current) return;
+
+    if (lastSelectedIdRef.current === selectedLeagueIdIn) return;
+    lastSelectedIdRef.current = selectedLeagueIdIn;
+
+    if (selectionOriginRef.current === "quick") {
+      selectionOriginRef.current = null;
+      return;
+    }
+    if (selectionOriginRef.current !== "auto" && selectionOriginRef.current !== "external") {
+      return;
+    }
+    if (!filtersAreNeutral) {
+      selectionOriginRef.current = null;
+      return;
+    }
+
+    const hit = items.find((x) => x.id === selectedLeagueIdIn);
+    if (!hit) {
+      selectionOriginRef.current = null;
+      return;
+    }
+
+    if (hit.name && hit.name !== selectedMainLeague) {
+      setSelectedMainLeague(hit.name);
+    }
+    const seasonVal = hit.season ?? "";
+    if (seasonVal !== selectedSeason) {
+      setSelectedSeason(seasonVal);
+    }
+
+    setShowAll(false);
+    selectionOriginRef.current = null;
+  }, [
+    selectedLeagueIdIn,
+    items,
+    selectedMainLeague,
+    selectedSeason,
+    setSelectedMainLeague,
+    setSelectedSeason,
+    filtersAreNeutral,
+  ]);
+
+  // Autopick (av när Liga = Alla)
+  useEffect(() => {
+    if (!autoPick) return;
+    if (!hasHydratedRef.current) return;
+    if (!filteredItems.length) return;
+    if ((selectedMainLeague ?? "") === "") return;
+
     const candidate =
       filteredItems.find((l) => l.standings !== false)?.id ??
       filteredItems[0].id;
 
-    // redan valt? gör inget
     if (selectedLeagueIdIn != null && selectedLeagueIdIn === candidate) return;
-
-    // nyss auto-valt samma? gör inget
     if (lastAutoPickRef.current === candidate) return;
 
     lastAutoPickRef.current = candidate;
+    selectionOriginRef.current = "auto";
     onSelect?.(candidate);
-  }, [filteredItems, onSelect, selectedLeagueIdIn]);
+  }, [filteredItems, onSelect, selectedLeagueIdIn, autoPick, selectedMainLeague]);
 
-  // Deriverad lista baserat på showAll
   const visibleList = useMemo(
     () => (showAll ? filteredItems : filteredItems.slice(0, maxVisible)),
     [showAll, filteredItems, maxVisible]
   );
 
-  // Filterändringar
   const handleLeagueChange = (v: string) => {
     setSelectedMainLeague(v);
-    if (v === "") setSelectedSeason("");
+    if (v === "") {
+      setSelectedSeason("");
+      lastAutoPickRef.current = null;
+      selectionOriginRef.current = null;
+      onSelect?.(null);
+    }
     setShowAll(false);
   };
 
@@ -82,12 +226,14 @@ export default function CompactLeaguePicker({
   };
 
   const handleQuickPick = (leagueId: League["id"]) => {
+    selectionOriginRef.current = "quick";
+    setShowAll(false);
     onSelect?.(leagueId);
   };
 
   if (loading) return <p>Laddar ligor…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
-  if (!items.length) return <p>Inga ligor.</p>;
+  if (!items.length) return null;
 
   const showToggleButton = filteredItems.length > maxVisible;
 
@@ -97,17 +243,21 @@ export default function CompactLeaguePicker({
         <h3 className="text-lg font-semibold">Ligor och säsonger</h3>
 
         {/* 👇 Enkel “Dam/Herr”-växel */}
-        <div className="gender-toggle inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600">
+        <div
+          className="gender-toggle inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600"
+          role="group"
+          aria-label="Könsfilter"
+        >
           <button
             type="button"
             aria-pressed={gender === "women"}
-            data-variant="women"
             onClick={() => onChangeGender("women")}
-            className={`px-5 py-1.5 font-medium transition-all duration-200 ${
+            className={[
+              "px-4 py-1.5 font-medium transition-all duration-200",
               gender === "women"
-                ? "ring-2 ring-pink-300" // får färg via CSS ovan
-                : "bg-gray-100 text-gray-700 hover:bg-pink-50 dark:bg-gray-700 dark:hover:bg-gray-600"
-            }`}
+                ? "bg-pink-600 text-white ring-2 ring-pink-300 dark:bg-pink-700"
+                : "bg-gray-100 text-gray-700 hover:bg-pink-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600",
+            ].join(" ")}
           >
             Dam
           </button>
@@ -115,13 +265,13 @@ export default function CompactLeaguePicker({
           <button
             type="button"
             aria-pressed={gender === "men"}
-            data-variant="men"
             onClick={() => onChangeGender("men")}
-            className={`px-5 py-1.5 font-medium border-l border-gray-300 dark:border-gray-600 transition-all duration-200 ${
+            className={[
+              "px-5 py-1.5 font-medium border-l border-gray-300 dark:border-gray-600 transition-all duration-200",
               gender === "men"
-                ? "ring-2 ring-blue-300" // får färg via CSS ovan
-                : "bg-gray-100 text-gray-700 hover:bg-blue-50 dark:bg-gray-700 dark:hover:bg-gray-600"
-            }`}
+                ? "bg-blue-600 text-white ring-2 ring-blue-300 dark:bg-blue-700"
+                : "bg-gray-100 text-gray-700 hover:bg-blue-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600",
+            ].join(" ")}
           >
             Herr
           </button>
@@ -132,9 +282,12 @@ export default function CompactLeaguePicker({
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:flex-wrap">
         {/* Liga */}
         <div className="flex-1 min-w-[220px]">
-          <label className="block text-sm font-medium mb-1">Liga</label>
+          <label htmlFor="liga" className="block text-sm font-medium mb-1">
+            Liga
+          </label>
           <select
-            value={selectedMainLeague}
+            id="liga"
+            value={selectedMainLeague ?? ""}
             onChange={(e) => handleLeagueChange(e.target.value)}
             className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
           >
@@ -149,9 +302,12 @@ export default function CompactLeaguePicker({
 
         {/* Säsong */}
         <div className="flex-1 min-w-[220px]">
-          <label className="block text-sm font-medium mb-1">Säsong</label>
+          <label htmlFor="sasong" className="block text-sm font-medium mb-1">
+            Säsong
+          </label>
           <select
-            value={selectedSeason}
+            id="sasong"
+            value={selectedSeason ?? ""}
             onChange={(e) => handleSeasonChange(e.target.value)}
             className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
             disabled={availableSeasons.length === 0}

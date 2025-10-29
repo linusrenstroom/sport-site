@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useLeagueFilters } from "../../filters/useLeagueFilters";
 import type { League } from "../../types/leagues";
+import type { GenderFilter } from "../../types/genderFilter";
 
 type Props = {
-  items: League[];
+  items: League[] | null;
   loading?: boolean;
   error?: Error | null;
   disabled?: boolean;
   onChangeOut?: (id: League["id"]) => void;
-  selectedLeagueIdIn?: League["id"];
+  selectedLeagueIdIn?: number | string | null;
+  gender?: GenderFilter;
 };
 
 export default function LeagueList({
@@ -18,6 +20,7 @@ export default function LeagueList({
   disabled = false,
   onChangeOut,
   selectedLeagueIdIn,
+  gender = "all",
 }: Props) {
   const [showPlayoffs, setShowPlayoffs] = useState(false);
   const {
@@ -28,9 +31,13 @@ export default function LeagueList({
     selectedSeason,
     setSelectedMainLeague,
     setSelectedSeason,
-  } = useLeagueFilters(items, showPlayoffs);
+  } = useLeagueFilters(items ?? [], showPlayoffs, gender);
 
-  if (!items.length) return <p>Inga ligor.</p>;
+  if (disabled) return null;
+  if (loading) return <p>Laddar matcher…</p>;
+  if (error) return <p className="text-red-600">Fel: {error.message}</p>;
+
+  if (!items?.length) return <p>Inga ligor.</p>;
 
   return (
     <section className="p-3 border border-gray-200 rounded-xl bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100">

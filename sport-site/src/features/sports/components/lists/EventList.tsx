@@ -9,6 +9,8 @@ type Props = {
   disabled?: boolean;
   leagueId?: string | number;
   league?: { id: string | number; name: string };
+  sportId?: string | number;
+
 };
 
 export default function EventList({
@@ -17,6 +19,7 @@ export default function EventList({
   error = null,
   disabled = false,
   leagueId,
+  sportId,
 }: Props) {
   const navigate = useNavigate();
   if (disabled) return null;
@@ -37,6 +40,7 @@ export default function EventList({
                 from: "sports",
                 leagueId,
                 leagueName: items[0]?.league?.name ?? "Okänd liga",
+                sportId,
               },
             })
           }
