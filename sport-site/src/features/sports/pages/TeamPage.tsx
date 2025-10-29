@@ -47,6 +47,7 @@ export default function TeamPage() {
     err: eventsErr,
   } = useEvents(leagueId);
 
+  console.log("liga id",leagueId);
   const isStatsTab =
     mainTab === "playerStats" &&
     ["point", "assist", "scoring", "booking", "send-off"].includes(subTab);
@@ -60,6 +61,7 @@ export default function TeamPage() {
   const { data: players, loading, err } = isStatsTab
     ? playersHook
     : { data: [], loading: false, err: null };
+  
 
   // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
