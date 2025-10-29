@@ -152,12 +152,10 @@ export default function SportsPage() {
       {/* === 🏟️ Huvudinnehåll === */}
       <main
         className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start"
-        key={`layout-${selectedSportId}-${selectedLeagueId ?? "none"}`}
       >
         {/* --- Vänster kolumn: ligor + senaste matcher --- */}
         <div
           className="flex flex-col gap-4"
-          key={`left-${selectedSportId}-${selectedLeagueId ?? "none"}`}
         >
           <CompactLeaguePicker
             items={leagues.data ?? []}
@@ -185,7 +183,6 @@ export default function SportsPage() {
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
           {showPlayoffs ? (
             <PlayoffList
-              key={`playoffs-${selectedSportId}-${selectedLeagueId ?? "none"}`}
               groupedItems={selectedLeagueId ? groupedEvents : []}
               loading={events.loading}
               error={events.err}
@@ -194,7 +191,6 @@ export default function SportsPage() {
             />
           ) : (
             <TeamList
-              key={`teams-${selectedSportId}-${selectedLeagueId ?? "none"}`}
               items={selectedLeagueId ? teams.data ?? [] : []}
               loading={teams.loading}
               error={teams.err}
