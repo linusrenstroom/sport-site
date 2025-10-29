@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
-import { useEvents } from "../hooks";
+import { useEvents } from "../hooks/index";
 
 
 // komponenter

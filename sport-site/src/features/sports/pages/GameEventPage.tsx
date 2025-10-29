@@ -2,7 +2,7 @@
 import { useParams, useLocation } from "react-router-dom";
 import GameEventMenu from "../components/menus/GameEventMenu";
 import GameResultPicture from "../components/GameResultPicture";
-import { useGameEventById } from "../hooks";
+import { useGameEventById } from "../hooks/index";
 
 import type {GameEvent} from "../types/game-event"
 import type { DataHook } from "../types/datahook";

@@ -5,7 +5,7 @@ import {
   useSports,
   useTeams,
   useEvents,
-} from "../hooks";
+} from "../hooks/index";
 import SportMenu from "../components/menus/SportMenu";
 import CompactLeaguePicker from "../components/CompactLeaguePicker";
 import TeamList from "../components/lists/TeamList";
