@@ -1,7 +1,6 @@
 import type { GameEvent } from "../types/game-event";
 
 type Props = {
-  gameId: number | string | null;
   gameEvent: GameEvent | GameEvent[] | null;
   loading?: boolean;
   disabled?: boolean;
@@ -9,7 +8,6 @@ type Props = {
 };
 
 export default function GameResultPicture({
-  gameId,
   gameEvent,
   loading = false,
   disabled = false,
