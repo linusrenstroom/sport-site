@@ -1,14 +1,10 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { SportsApi } from "../api";
-import type { League } from "../types/leagues"
-import type { Team } from "../types/teams"
+import type { League } from "../types/leagues";
+import type { Team } from "../types/teams";
 
-
-
-
-
-type TeamWithMeta = Team & {
+// ======== Typer ========
+export type TeamWithMeta = Team & {
   leagueName?: string;
   sportName?: string;
   seasonName?: string;
@@ -17,7 +13,7 @@ type TeamWithMeta = Team & {
   leagueId?: string | number;
 };
 
-
+// ======== Hjälpfunktioner ========
 function pickList<T>(res: unknown, field: string): T[] {
   if (Array.isArray(res)) return res;
   if (res && typeof res === "object" && Array.isArray((res as any)[field])) {
@@ -26,8 +22,15 @@ function pickList<T>(res: unknown, field: string): T[] {
   return [];
 }
 
+function seasonWeight(s?: string) {
+  if (!s) return -Infinity;
+  const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
+  return nums.length ? Math.max(...nums) : -Infinity;
+}
 
-
+// ======================================================
+// 🟢 useAllTeams — hämtar alla sporter, ligor och lag
+// ======================================================
 export function useAllTeams() {
   const [data, setData] = useState<TeamWithMeta[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -35,6 +38,7 @@ export function useAllTeams() {
 
   useEffect(() => {
     let live = true;
+
     (async () => {
       try {
         setLoading(true);
@@ -54,6 +58,7 @@ export function useAllTeams() {
             const leagues = Array.isArray(leaguesRes)
               ? leaguesRes
               : (leaguesRes as any)?.leagues ?? [];
+
             (leagues as League[]).forEach((l: League) =>
               allLeagues.push({ ...l, sportName: sport.name })
             );
@@ -78,7 +83,7 @@ export function useAllTeams() {
               undefined;
 
             (teams as Team[]).forEach((t: Team) => {
-              // --- Ny: gender bestäms smart ---
+              // --- Könsdetektering (heuristik) ---
               const teamClassArr = Array.isArray((t as any).teamClass)
                 ? (t as any).teamClass
                 : (t as any).teamClass
@@ -154,8 +159,9 @@ export function useAllTeams() {
   return { data, loading, err };
 }
 
-
-
+// ======================================================
+// 🟡 useTeams — hämtar lag för en specifik liga
+// ======================================================
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -182,6 +188,7 @@ export function useTeams(leagueId: string | number | null) {
         if (live) setLoading(false);
       }
     })();
+
     return () => {
       live = false;
     };
@@ -190,6 +197,37 @@ export function useTeams(leagueId: string | number | null) {
   return { data, loading, err };
 }
 
+// ======================================================
+// 🔍 useFilteredTeams — filtrerar alla lag baserat på söktext
+// ======================================================
+export function useFilteredTeams(searchQuery: string) {
+  const { data: allTeams, loading, err } = useAllTeams();
 
+  const filteredTeams = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return [];
 
+    const filteredRaw = (allTeams ?? []).filter((team) =>
+      (team?.name ?? "").toLowerCase().includes(query)
+    );
 
+    // Deduplicera — behåll senaste säsongen
+    const dedupMap = new Map<string, TeamWithMeta>();
+
+    for (const t of filteredRaw) {
+      const key = `${(t?.name ?? "").toLowerCase()}__${t?.sportName ?? ""}__${t?.gender ?? ""}`;
+      const prev = dedupMap.get(key);
+      if (!prev) {
+        dedupMap.set(key, t);
+      } else {
+        const wPrev = seasonWeight(prev?.seasonName);
+        const wCurr = seasonWeight(t?.seasonName);
+        if (wCurr > wPrev) dedupMap.set(key, t);
+      }
+    }
+
+    return Array.from(dedupMap.values());
+  }, [searchQuery, allTeams]);
+
+  return { filteredTeams, loading, err };
+}
