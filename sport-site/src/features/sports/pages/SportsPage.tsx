@@ -18,8 +18,10 @@ import type { Sport } from "../types/sports";
 import type { Team } from "../types/teams";
 import type { EventItem } from "../types/event-item";
 import type { DataHook } from "../types/datahook";
+import type { GenderFilter } from "../types/genderFilter";
 import { getLatestFinished, groupPlayoffEvents } from "../filters/useEventFilters";
 import { useLocation, useNavigate } from "react-router-dom";
+
 
 export default function SportsPage() {
   const loc = useLocation() as {
@@ -37,6 +39,7 @@ export default function SportsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showPlayoffs, setShowPlayoffs] = useState(false);
 
+  const [gender, setGender] = useState<GenderFilter>("all");
   // === Uppdatera state om man kommer tillbaka via Link ===
   useEffect(() => {
     if (loc.state?.sportId) setSelectedSportId(loc.state.sportId);
@@ -139,6 +142,14 @@ export default function SportsPage() {
             showPlayoffs={showPlayoffs}
             onTogglePlayoffs={(val) => {
               setShowPlayoffs(val);
+              setSelectedLeagueId(null);
+            }}
+
+             // 👇 NYTT: koppla könsknappen
+            gender={gender}
+            onChangeGender={(g) => {
+              setGender(g);
+              // rensa nuvarande ligaval så dropdowns uppdateras snyggt
               setSelectedLeagueId(null);
             }}
           />

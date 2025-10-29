@@ -1,17 +1,25 @@
 // src/features/sports/filters/useLeagueFilters.ts
 import { useMemo, useState } from "react";
 import type { League } from "../types/leagues";
+import type { GenderFilter } from "../types/genderFilter";
 
-export function useLeagueFilters(items: League[], showPlayoffs: boolean) {
+export function useLeagueFilters(items: League[], showPlayoffs: boolean, gender: GenderFilter) {
   const [selectedMainLeague, setSelectedMainLeague] = useState<string>(""); // "" = Alla
   const [selectedSeason, setSelectedSeason] = useState<string>("");          // "" = Alla
 
   const cleanName = (name: string) => name.replace(/\s?\d{4}$/, "").trim();
   const playoffsRegex = /(Final|Kval)/i;
 
+  const genderMatches = (l: League) => {
+    if (gender === "all") return true;
+    if (gender === "women") return l.teamClass === "WOMEN";
+    if (gender === "men") return l.teamClass === "MEN";
+    return true;
+  };
+
   const baseFiltered = useMemo(
-    () => items.filter((l) => (showPlayoffs ? playoffsRegex.test(l.name) : !playoffsRegex.test(l.name))),
-    [items, showPlayoffs]
+    () => items.filter(genderMatches).filter((l) => (showPlayoffs ? playoffsRegex.test(l.name) : !playoffsRegex.test(l.name))),
+    [items, showPlayoffs, gender]
   );
 
   const extractYear = (text?: string): string | null => {
