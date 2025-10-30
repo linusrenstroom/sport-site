@@ -361,3 +361,70 @@ export function useFilteredTeams(searchQuery: string) {
 
   return { filteredTeams, loading, err };
 }
+
+
+type RoundPoint = { round: number; points: number };
+
+export function useTeamPointsOverRounds(
+  leagueId: string | number | null,
+  teamId: string | number | null
+) {
+  const [data, setData] = useState<RoundPoint[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    if (!leagueId || !teamId) {
+      setData([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadData() {
+      setLoading(true);
+      setError(null);
+      const rounds: RoundPoint[] = [];
+
+      try {
+        
+        for (let round = 1; round <= 30; round++) {
+          const res = await SportsApi.teamStandingsByRound(leagueId ?? "", round ?? "");
+
+          const standings =
+            res?.groups?.[0]?.standings ??
+            [];
+
+          if (!standings.length) break;
+
+          const team = standings.find(
+            (s: any) => String(s.team.id) === String(teamId)
+          );
+
+          if (!team) continue;
+
+          
+          const ptsObj = team.stats.find((s: any) => s.name === "pts");
+          const pts = ptsObj ? Number(ptsObj.value) : 0;
+
+          rounds.push({ round, points: pts });
+        }
+
+        if (!cancelled) setData(rounds);
+      } catch (e: any) {
+        if (!cancelled) setError(e);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [leagueId, teamId]);
+
+  return { data, loading, error };
+}
+

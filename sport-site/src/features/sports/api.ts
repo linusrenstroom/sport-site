@@ -57,4 +57,10 @@ export const SportsApi = {
   eventById: (eventId: string | number) =>
     api<any>(`/events/${eventId}?fields=all,odds`)
       .then(res => res?.event ?? null),
+
+
+      teamStandingsByRound: (leagueId: string | number, round: number) =>
+    api<any>(
+      `/leagues/${leagueId}/standings?sort=stats.pts&statsType=OVERALL&type=TOTAL&size=LARGE&round=${round}`
+    ),
 };

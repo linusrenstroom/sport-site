@@ -10,7 +10,9 @@ import {
   groupLineupByFormation,
 } from "../filters/useEventFilters";
 import EventList from "../components/lists/EventList";
-import type {LocState} from "../types/LocState"
+import type { LocState } from "../types/LocState"
+import { useTeamPointsOverRounds } from "../hooks/useTeamsHooks";
+import TeamPointsChart from "../components/TeamPointChart";
 
 
 export default function TeamPage() {
@@ -20,6 +22,8 @@ export default function TeamPage() {
   // 👇 Prioritera state från navigation, fallback till URL-param
   const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
+
+  console.log("lag id", teamId);
 
   const [mainTab, setMainTab] = useState<"playerStats" | "team">("playerStats");
   const [subTab, setSubTab] = useState<
@@ -32,6 +36,7 @@ export default function TeamPage() {
     | "team-stats"
     | "lineup"
     | "past5"
+    |"points-over-time"
   >("point");
 
   // 🔹 Hooks
@@ -47,7 +52,7 @@ export default function TeamPage() {
     err: eventsErr,
   } = useEvents(leagueId);
 
-  console.log("liga id",leagueId);
+  console.log("liga id", leagueId);
   const isStatsTab =
     mainTab === "playerStats" &&
     ["point", "assist", "scoring", "booking", "send-off"].includes(subTab);
@@ -61,7 +66,11 @@ export default function TeamPage() {
   const { data: players, loading, err } = isStatsTab
     ? playersHook
     : { data: [], loading: false, err: null };
-  
+
+  const { data: pointsData, loading: pointsLoading, error: pointsError } =
+    useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
+
+
 
   // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
@@ -84,8 +93,9 @@ export default function TeamPage() {
   const teamTabs = [
     { label: "Kommande matcher", value: "upcoming" },
     { label: "Senast spelade matcher", value: "past5" },
-    { label: "Truppstatistik", value: "team-stats" },
     { label: "Senaste startelva", value: "lineup" },
+    { label: "Poängutveckling", value: "points-over-time" },
+
   ];
 
   return (
@@ -116,15 +126,14 @@ export default function TeamPage() {
           <p className="text-sm text-gray-500">
             {loc.state?.sportName} • {loc.state?.leagueName}
             {loc.state?.gender
-              ? ` • ${
-                  loc.state.gender === "men"
-                    ? "Herr"
-                    : loc.state.gender === "women"
-                    ? "Dam"
-                    : loc.state.gender === "mixed"
+              ? ` • ${loc.state.gender === "men"
+                ? "Herr"
+                : loc.state.gender === "women"
+                  ? "Dam"
+                  : loc.state.gender === "mixed"
                     ? "Mix"
                     : loc.state.gender
-                }`
+              }`
               : ""}
           </p>
         </div>
@@ -146,10 +155,9 @@ export default function TeamPage() {
                 );
               }}
               className={`relative px-5 py-2 rounded-md text-sm font-semibold transition-colors duration-200
-                ${
-                  mainTab === tab.value
-                    ? "text-indigo-600"
-                    : "text-gray-500 hover:text-indigo-500"
+                ${mainTab === tab.value
+                  ? "text-indigo-600"
+                  : "text-gray-500 hover:text-indigo-500"
                 }`}
             >
               {tab.label}
@@ -168,10 +176,9 @@ export default function TeamPage() {
             key={tab.value}
             onClick={() => setSubTab(tab.value as typeof subTab)}
             className={`relative px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200
-              ${
-                subTab === tab.value
-                  ? "text-indigo-600 bg-indigo-50 shadow-sm"
-                  : "text-gray-600 hover:text-indigo-500 hover:bg-gray-50"
+              ${subTab === tab.value
+                ? "text-indigo-600 bg-indigo-50 shadow-sm"
+                : "text-gray-600 hover:text-indigo-500 hover:bg-gray-50"
               }`}
           >
             {tab.label}
@@ -220,17 +227,18 @@ export default function TeamPage() {
             </>
           )}
 
-          {subTab === "team-stats" && (
+          {subTab === "points-over-time" && (
             <>
-              <h3 className="text-xl font-semibold mb-3">Truppstatistik</h3>
-              <EventList
-                items={upcoming5}
-                loading={eventsLoading}
-                error={eventsErr}
-                leagueId={leagueId ?? undefined}
+              <h3 className="text-xl font-semibold mb-3">Poängutveckling</h3>
+              <TeamPointsChart
+                data={pointsData}
+                loading={pointsLoading}
+                error={pointsError}
               />
             </>
           )}
+
+
 
           {subTab === "lineup" && (
             <>
