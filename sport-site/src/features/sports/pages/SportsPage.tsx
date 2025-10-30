@@ -112,6 +112,7 @@ export default function SportsPage() {
   const leagues: DataHook<League> = useLeagues(selectedSportId);
   const teams: DataHook<Team> = useTeams(selectedLeagueId);
 
+  
     useEffect(() => {
       console.log("Team hook state:", {
         leagueId: selectedLeagueId,
@@ -142,9 +143,10 @@ export default function SportsPage() {
         leagueId: team.leagueId,
         leagueName: team.leagueName,
         sportName: team.sportName,
+        
         gender: team.gender,
         logoUrl: team.logoUrl,
-        sportId: selectedSportId,
+        
       },
     });
     console.log("SportId: " + selectedSportId)
@@ -190,10 +192,12 @@ export default function SportsPage() {
                 : ""
                 }`,
               sportName: t.sportName,
+              
               leagueName: t.leagueName,
               logoUrl: t.logoUrl ?? t.logos?.small ?? null,
               gender: t.gender,
               leagueId: t.leagueId,
+              
             }))}
             onSelectResult={handleSelectTeam}
           />

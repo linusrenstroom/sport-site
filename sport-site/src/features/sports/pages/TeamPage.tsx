@@ -94,10 +94,6 @@ export default function TeamPage() {
       <div className="mb-6">
         <Link
           to="/"
-          state={{
-            leagueId: loc.state?.leagueId,
-            sportId: loc.state?.sportId,
-          }}
           className="text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
         >
           ← Tillbaka
