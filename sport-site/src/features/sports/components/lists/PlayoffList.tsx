@@ -21,7 +21,7 @@ export default function PlayoffList({
 
   return (
     <section className="mx-auto w-full max-w-5xl p-6 bg-white dark:bg-gray-900 rounded-xl shadow border border-gray-200 dark:border-gray-700">
-      {/* 🏆 Rubrik visas alltid */}
+    
       <h3 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">
         Slutspel / Kval{" "}
         {league && (
@@ -31,7 +31,7 @@ export default function PlayoffList({
         )}
       </h3>
 
-      {/* === Laddning / fel / tomt === */}
+      
       {loading && (
         <p className="text-gray-500 italic animate-pulse">
           Laddar slutspel...
@@ -48,14 +48,15 @@ export default function PlayoffList({
         </div>
       )}
 
-      {/* === Matchdata visas om vi har grupper === */}
+
+      {/*  Matchdata visas om vi har matcher i playoff att visa */}
       {!loading && !error && groupedItems.length > 0 && (
         <div className="space-y-8">
           {groupedItems.map(({ key, matches, winner }) => {
             const first = matches[0];
             return (
               <div key={key}>
-                {/* Grupp-rubrik */}
+                {/* Rubrik för en match serie */}
                 <div className="flex items-center justify-center gap-3 mb-3">
                   {first.homeTeam?.logos?.small && (
                     <img
@@ -78,33 +79,72 @@ export default function PlayoffList({
                   )}
                 </div>
 
-                {/* Matcher inom gruppen */}
+                {/* Matcher i en matchserie */}
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
                   {matches.map((ev) => (
                     <div
                       key={ev.id}
-                      className="flex justify-between items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                      className="flex items-center justify-between px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
-                      <div className="text-sm text-gray-500 dark:text-gray-400 w-1/3">
-                        {formatEventDate(ev.startDate)}
+                     
+                      <div className="flex items-center gap-2 w-1/3">
+                        {ev.homeTeam?.logos?.small && (
+                          <img
+                            src={ev.homeTeam.logos.small}
+                            alt={ev.homeTeam.name}
+                            className="w-6 h-6 rounded-full object-contain"
+                          />
+                        )}
+                        <span className="font-medium text-gray-900 dark:text-gray-100 truncate">
+                          {ev.homeTeam?.name ?? "Hemmalag"}
+                        </span>
                       </div>
-                      <div className="text-right font-semibold text-indigo-600 dark:text-indigo-400 w-1/3">
-                        {ev.homeTeamScore != null && ev.visitingTeamScore != null
-                          ? `${ev.homeTeamScore} – ${ev.visitingTeamScore}`
-                          : ev.status === "SCHEDULED"
-                          ? "Ej spelad"
-                          : ev.status ?? ""}
+
+                      
+
+                      <div className="flex flex-col items-center justify-center text-center w-1/3">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {formatEventDate(ev.startDate)}
+                        </span>
+                        {ev.homeTeamScore != null && ev.visitingTeamScore != null ? (
+                          <span className="text-base font-semibold text-indigo-600 dark:text-indigo-400">
+                            {ev.homeTeamScore} – {ev.visitingTeamScore}
+                          </span>
+                        ) : (
+                          <span className="text-sm text-gray-500 dark:text-gray-400">
+                            {ev.status === "SCHEDULED" ? "Ej spelad" : ev.status ?? ""}
+                          </span>
+                        )}
+                      </div>
+
+                      
+
+                      <div className="flex items-center justify-end gap-2 w-1/3">
+                        <span className="font-medium text-gray-900 dark:text-gray-100 truncate text-right">
+                          {ev.visitingTeam?.name ?? "Bortalag"}
+                        </span>
+                        {ev.visitingTeam?.logos?.small && (
+                          <img
+                            src={ev.visitingTeam.logos.small}
+                            alt={ev.visitingTeam.name}
+                            className="w-6 h-6 rounded-full object-contain"
+                          />
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Vinnare */}
-                {winner && (
+
+                {/* Vinnare visas om matchserien är klar */}
+                {winner ?  (
                   <div className="text-right mt-2 text-sm font-semibold text-green-600 dark:text-green-400">
                     🏆 Vidare: {winner}
                   </div>
-                )}
+                ) :(
+                <div className="text-right mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  Ej avgjord
+                </div>)}
               </div>
             );
           })}
