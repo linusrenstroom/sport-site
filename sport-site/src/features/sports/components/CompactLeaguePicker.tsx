@@ -55,19 +55,7 @@ export default function CompactLeaguePicker({
   const filtersAreNeutral =
     (selectedMainLeague ?? "") === "" && (selectedSeason ?? "") === "";
 
-  // 🔧 NYTT: Rensa vald liga om den inte finns i listan (t.ex. när man växlar slutspel/ligor)
-  useEffect(() => {
-    if (!hasHydratedRef.current) return;
-    if (!selectedLeagueIdIn) return;
-    const exists = filteredItems.some((l) => l.id === selectedLeagueIdIn);
-    if (!exists) {
-      lastAutoPickRef.current = null;
-      selectionOriginRef.current = null;
-      onSelect?.(null);
-    }
-  }, [filteredItems, selectedLeagueIdIn, onSelect]);
-
-  // --- HYDRERING VID MOUNT ---
+  // --- HYDRERING VID MOUNT (behålls om du använder denna komponent på flera ställen) ---
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -215,7 +203,7 @@ export default function CompactLeaguePicker({
       setSelectedSeason("");
       lastAutoPickRef.current = null;
       selectionOriginRef.current = null;
-      onSelect?.(null);
+      onSelect?.(null); // valfritt: rensa vald serie när "Alla"
     }
     setShowAll(false);
   };
@@ -233,6 +221,7 @@ export default function CompactLeaguePicker({
 
   if (loading) return <p>Laddar ligor…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
+  // ⚠️ Viktigt: visa inget “välkomst”-placeholder om items är tomma pga laddning
   if (!items.length) return null;
 
   const showToggleButton = filteredItems.length > maxVisible;
