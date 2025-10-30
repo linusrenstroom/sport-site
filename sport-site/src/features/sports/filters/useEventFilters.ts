@@ -49,16 +49,16 @@ export function getLatestFinished(
 export function getUpcomingEvents(items: EventItem[], n = 3): EventItem[] {
   const now = Date.now();
   return items
-  .filter((ev) => toDateMs(ev.startDate) > now)
-  .sort((a, b) => toDateMs(a.startDate) - toDateMs(b.startDate))
-  .slice(0, n);
+    .filter((ev) => toDateMs(ev.startDate) > now)
+    .sort((a, b) => toDateMs(a.startDate) - toDateMs(b.startDate))
+    .slice(0, n);
 }
 
 export function getEventsForTeam(items: EventItem[], teamId: string | number): EventItem[] {
   return items.filter(
     (ev) =>
       String(ev.homeTeam?.id) === String(teamId) ||
-    String(ev.visitingTeam?.id) === String(teamId)
+      String(ev.visitingTeam?.id) === String(teamId)
   );
 }
 
@@ -97,13 +97,13 @@ export function groupLineupByFormation(
     return { formation, grouped: [] };
   }
 
-  
+
   const parts = formation
     .split("-")
     .map((n) => parseInt(n.trim(), 10))
     .filter((n) => !isNaN(n));
 
-  
+
   const goalkeeper = players.find(
     (p) =>
       p.position?.toLowerCase()?.includes("målvakt") ||
@@ -114,7 +114,7 @@ export function groupLineupByFormation(
     ? players.filter((p) => p !== goalkeeper)
     : players;
 
-  
+
   const grouped: { label: string; players: any[] }[] = [];
   if (goalkeeper) grouped.push({ label: "Målvakt", players: [goalkeeper] });
 
@@ -129,7 +129,7 @@ export function groupLineupByFormation(
     grouped.push({ label, players: linePlayers });
   }
 
-  
+
   if (idx < outfield.length) {
     grouped.push({
       label: "Övriga",
@@ -139,14 +139,16 @@ export function groupLineupByFormation(
 
   return { formation, grouped };
 }
+
+
 export function groupPlayoffEvents(items: EventItem[]): GroupedMatchData[] {
   const groups = new Map<string, EventItem[]>();
+
 
   for (const ev of items) {
     const home = ev.homeTeam?.name ?? "(okänt lag)";
     const away = ev.visitingTeam?.name ?? "(okänt lag)";
     const key = [home, away].sort().join(" vs ");
-
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(ev);
   }
@@ -154,28 +156,35 @@ export function groupPlayoffEvents(items: EventItem[]): GroupedMatchData[] {
   const results: GroupedMatchData[] = [];
 
   for (const [key, matches] of groups.entries()) {
-    matches.sort(
-      (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+
+    matches.sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+
+
+    const hasUpcoming = matches.some(
+      (m) => m.status === "SCHEDULED" || m.status === "UPCOMING"
     );
 
-    // Räkna vinster
-    let homeWins = 0;
-    let awayWins = 0;
-    for (const ev of matches) {
-      const hs = ev.homeTeamScore;
-      const vs = ev.visitingTeamScore;
-      if (hs != null && vs != null) {
-        if (hs > vs) homeWins++;
-        if (vs > hs) awayWins++;
-      }
+    const finished = matches.filter((m) => m.status === "FINISHED");
+
+    if (finished.length === 0) {
+      results.push({ key, matches, winner: null });
+      continue;
     }
 
-    const winner =
-      homeWins > awayWins
-        ? matches[0].homeTeam?.name ?? null
-        : awayWins > homeWins
-        ? matches[0].visitingTeam?.name ?? null
-        : null;
+    const lastMatch = finished[finished.length - 1];
+
+    let winner: string | null = null;
+    if (
+      !hasUpcoming &&
+      lastMatch.homeTeamScore != null &&
+      lastMatch.visitingTeamScore != null
+    ) {
+      if (lastMatch.homeTeamScore > lastMatch.visitingTeamScore) {
+        winner = lastMatch.homeTeam?.name ?? null;
+      } else if (lastMatch.visitingTeamScore > lastMatch.homeTeamScore) {
+        winner = lastMatch.visitingTeam?.name ?? null;
+      }
+    }
 
     results.push({ key, matches, winner });
   }
