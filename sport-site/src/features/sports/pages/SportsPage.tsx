@@ -31,6 +31,8 @@ type PersistedState = {
   searchQuery: string;
 };
 
+
+
 export default function SportsPage() {
   const loc = useLocation() as {
     state?: { leagueId?: string | number; sportId?: string | number };
@@ -48,6 +50,8 @@ export default function SportsPage() {
         searchQuery: "",
       };
     }
+
+    
     try {
       const raw = sessionStorage.getItem(PAGE_STATE_KEY);
       if (raw) {
@@ -106,6 +110,14 @@ export default function SportsPage() {
   const sports: DataHook<Sport> = useSports();
   const leagues: DataHook<League> = useLeagues(selectedSportId);
   const teams: DataHook<Team> = useTeams(selectedLeagueId);
+
+    useEffect(() => {
+      console.log("Team hook state:", {
+        leagueId: selectedLeagueId,
+        loading: teams.loading,
+        err: teams.err?.message,
+      });
+    }, [selectedLeagueId, teams.loading, teams.err]);
   const events: DataHook<EventItem> = useEvents(selectedLeagueId);
   const { filteredTeams, loading: searchLoading, err: searchErr } =
     useFilteredTeams(searchQuery);
@@ -134,6 +146,8 @@ export default function SportsPage() {
         sportId: selectedSportId,
       },
     });
+    console.log("SportId: " + selectedSportId)
+    console.log("LeagueId: " + selectedLeagueId)
   };
 
   return (
@@ -146,11 +160,10 @@ export default function SportsPage() {
           error={sports.err}
           selectedSportIdIn={selectedSportId ?? ""}
           onChangeOut={(id) => {
+            console.log("Sport vald:", id);
             setSelectedSportId(id);
             // behåll vald liga om den tillhör samma sport; annars nolla
-            setSelectedLeagueId((prev) =>
-              prev && leagues.data?.some((l) => l.id === prev) ? prev : null
-            );
+            setSelectedLeagueId(null)
             setShowPlayoffs(false);
           }}
         />
@@ -162,21 +175,19 @@ export default function SportsPage() {
             onSearch={setSearchQuery}
             results={(filteredTeams ?? []).map((t: any) => ({
               id: t.id,
-              name: `${t.name}${
-                t.gender
-                  ? ` (${
-                      t.gender === "men"
-                        ? "Herr"
-                        : t.gender === "women"
-                        ? "Dam"
-                        : t.gender === "boys"
-                        ? "Pojkar"
-                        : t.gender === "girls"
+              name: `${t.name}${t.gender
+                ? ` (${t.gender === "men"
+                  ? "Herr"
+                  : t.gender === "women"
+                    ? "Dam"
+                    : t.gender === "boys"
+                      ? "Pojkar"
+                      : t.gender === "girls"
                         ? "Flickor"
                         : "Mix"
-                    })`
-                  : ""
-              }`,
+                })`
+                : ""
+                }`,
               sportName: t.sportName,
               leagueName: t.leagueName,
               logoUrl: t.logoUrl ?? t.logos?.small ?? null,
@@ -197,12 +208,17 @@ export default function SportsPage() {
             loading={leagues.loading}
             error={leagues.err}
             selectedLeagueIdIn={selectedLeagueId ?? null}
-            onSelect={(id) => setSelectedLeagueId(id)}
+            onSelect={(id) => {
+              console.log("Liga vald:", id);
+              setSelectedLeagueId(id)
+            }}
             showPlayoffs={showPlayoffs}
             onTogglePlayoffs={(val) => {
               setShowPlayoffs(val);
-              // behåll nuvarande liga (ta inte bort den) – så tabellen/visningen består
-              // vill du nolla vid växling? sätt setSelectedLeagueId(null);
+              const validLeagueIds = (leagues.data ?? []).map((l) => l.id);
+              setSelectedLeagueId((prev) =>
+                prev && validLeagueIds.includes(prev) ? prev : null
+              );
             }}
             gender={gender}
             onChangeGender={(g) => {
@@ -229,7 +245,7 @@ export default function SportsPage() {
               loading={events.loading}
               error={events.err}
               leagueId={selectedLeagueId ?? undefined}
-              disabled={events.loading || !selectedLeagueId}
+              disabled={events.loading}
             />
           ) : (
             <TeamList

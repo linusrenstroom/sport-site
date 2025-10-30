@@ -34,6 +34,13 @@ export default function CompactLeaguePicker({
   autoPick = true,
   persistenceKey = DEFAULT_PERSISTENCE_KEY,
 }: Props) {
+    useEffect(() => {
+    console.log("📦 CompactLeaguePicker:");
+    console.log("   ➤ selectedLeagueIdIn:", selectedLeagueIdIn ?? "(ingen)");
+    console.log("   ➤ antal ligor:", items.length);
+    console.log("   ➤ showPlayoffs:", showPlayoffs);
+    console.log("   ➤ könsfilter:", gender);
+  }, [selectedLeagueIdIn, items.length, showPlayoffs, gender]);
   const hasPlayoffLeagues = items?.some((l) => /(Final|Kval)/i.test(l.name));
   const [showAll, setShowAll] = useState(false);
 
@@ -100,32 +107,6 @@ export default function CompactLeaguePicker({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // --- SPARA VID ÄNDRING ---
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const toSave = {
-        selectedMainLeague: selectedMainLeague ?? "",
-        selectedSeason: selectedSeason ?? "",
-        gender,
-        showPlayoffs,
-        selectedLeagueId: selectedLeagueIdIn ?? null,
-        showAll,
-      };
-      sessionStorage.setItem(persistenceKey, JSON.stringify(toSave));
-    } catch {
-      // ignore
-    }
-  }, [
-    selectedMainLeague,
-    selectedSeason,
-    gender,
-    showPlayoffs,
-    selectedLeagueIdIn,
-    showAll,
-    persistenceKey,
-  ]);
 
   // Synka dropdowns endast för auto/external och om filtren är neutrala
   useEffect(() => {
@@ -317,7 +298,10 @@ export default function CompactLeaguePicker({
               id="slutspel"
               type="checkbox"
               checked={showPlayoffs}
-              onChange={(e) => onTogglePlayoffs(e.target.checked)}
+              onChange={(e) => {
+                onTogglePlayoffs(e.target.checked); // toggla slutspelet
+                onSelect?.(null); // nollställ vald liga
+              }}
               className="h-4 w-4"
             />
             <label htmlFor="slutspel" className="text-sm whitespace-nowrap">

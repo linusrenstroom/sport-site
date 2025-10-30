@@ -25,6 +25,13 @@ export default function TeamList({
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   const isPlayoff = items.some((t) => t.opponent);
 
+    // 🟢 Logga vilket liga-id och sport-id som komponenten får
+  useEffect(() => {
+    console.log("leagueId:", leagueId ?? "(saknas)");
+    console.log("sportId:", sportId ?? "(saknas)");
+    console.log("antal lag:", items.length);
+  }, [leagueId, sportId, items.length]);
+
   useEffect(() => {
     if (searchQuery) {
       setBgUrl(null);

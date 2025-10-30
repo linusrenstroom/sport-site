@@ -22,6 +22,13 @@ export default function EventList({
   sportId,
 }: Props) {
   const navigate = useNavigate();
+
+    console.log("📅 EventList visar matcher för:", {
+    leagueId,
+    sportId,
+    antalMatcher: items?.length ?? 0,
+  });
+  
   if (disabled) return null;
   if (loading) return <p>Laddar matcher…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;

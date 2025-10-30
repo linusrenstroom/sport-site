@@ -38,12 +38,13 @@ const inferGender = (name?: string | null): Team["gender"] => {
 // ======================================================
 // 🟢 useAllTeams — hämtar alla sporter, ligor och lag
 // ======================================================
-export function useAllTeams() {
+export function useAllTeams(enabled = true) {
   const [data, setData] = useState<TeamWithMeta[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [err, setErr] = useState<Error | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
 
     (async () => {
@@ -98,14 +99,14 @@ export function useAllTeams() {
               const teamClassArr = Array.isArray((t as any).teamClass)
                 ? (t as any).teamClass
                 : (t as any).teamClass
-                ? [(t as any).teamClass]
-                : [];
+                  ? [(t as any).teamClass]
+                  : [];
 
               const leagueClassArr = Array.isArray((league as any).teamClass)
                 ? (league as any).teamClass
                 : (league as any).teamClass
-                ? [(league as any).teamClass]
-                : [];
+                  ? [(league as any).teamClass]
+                  : [];
 
               const rawClass: string | null =
                 teamClassArr[0] ?? leagueClassArr[0] ?? null;
@@ -115,8 +116,8 @@ export function useAllTeams() {
                 /sdhl|dam|women/.test(leagueNameLc)
                   ? "WOMEN"
                   : /shl|allsvenskan|herr|men/.test(leagueNameLc)
-                  ? "MEN"
-                  : null;
+                    ? "MEN"
+                    : null;
 
               const effectiveClass = rawClass ?? heuristicClass;
 
@@ -165,7 +166,7 @@ export function useAllTeams() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [enabled]);
 
   return { data, loading, err };
 }
@@ -180,6 +181,11 @@ export function useTeams(leagueId: string | number | null) {
 
   useEffect(() => {
     let active = true;
+
+    setData([]);
+    setErr(null);
+    setLoading(false);
+
     if (!leagueId) {
       setData([]);
       return;
@@ -319,11 +325,13 @@ export function useTeams(leagueId: string | number | null) {
   return { data, loading, err };
 }
 
+
 // ======================================================
 // 🔍 useFilteredTeams — filtrerar alla lag baserat på söktext
 // ======================================================
 export function useFilteredTeams(searchQuery: string) {
-  const { data: allTeams, loading, err } = useAllTeams();
+  const shouldFetch = searchQuery.trim().length > 0;
+  const { data: allTeams, loading, err } = useAllTeams(shouldFetch)
 
   const filteredTeams = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
