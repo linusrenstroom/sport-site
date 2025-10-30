@@ -1,60 +1,37 @@
+import { Link } from "react-router-dom";
+
 export const Footer = () => {
+  const handleScrollTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <footer
-      className="
-        w-full mt-10 border-t border-gray-700
-        bg-gray-900 text-gray-300
-        dark:bg-gray-800 dark:text-gray-400
-      "
-    >
-      <div
-        className="
-          max-w-7xl mx-auto px-6 py-10
-          grid grid-cols-1 sm:grid-cols-3 gap-8
-        "
-      >
-        {/* === Kolumn 1: About === */}
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-3">Om GigaSport</h3>
-          <ul className="space-y-2 text-sm">
-            <li><a href="#" className="hover:text-sky-400 transition">Integritetspolicy</a></li>
-            <li><a href="#" className="hover:text-sky-400 transition">Användarvillkor</a></li>
-            <li><a href="#" className="hover:text-sky-400 transition">Cookiepolicy</a></li>
-          </ul>
-        </div>
+    <footer className="w-full border-t border-gray-300 bg-gray-100 dark:bg-gray-900 dark:border-gray-700 mt-10">
+      <div className="max-w-7xl mx-auto py-10 flex flex-col items-center text-center text-gray-700 dark:text-gray-300">
+        <h3 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
+          GigaSport
+        </h3>
 
-        {/* === Kolumn 2: Följ oss === */}
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-3">Följ oss</h3>
-          <ul className="space-y-2 text-sm">
-            <li><a href="#" className="hover:text-sky-400 transition">Facebook</a></li>
-            <li><a href="#" className="hover:text-sky-400 transition">Instagram</a></li>
-            <li><a href="#" className="hover:text-sky-400 transition">Twitter</a></li>
-            <li><a href="#" className="hover:text-sky-400 transition">YouTube</a></li>
-          </ul>
-        </div>
+        <ul className="flex flex-col sm:flex-row items-center gap-6 text-lg">
+          <li>
+            <a href="#" className="hover:text-sky-600 transition-colors duration-200">
+              Om GigaSport
+            </a>
+          </li>
+          <li>
+            <Link
+              to="/Contact"
+              onClick={handleScrollTop} // 👈 Lägg till scroll här
+              className="hover:text-sky-600 transition-colors duration-200"
+            >
+              Kontakta oss
+            </Link>
+          </li>
+        </ul>
 
-        {/* === Kolumn 3: Appar === */}
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-3">Ladda ner appen</h3>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Available_on_the_App_Store_%28black%29_SVG.svg"
-              alt="App Store"
-              className="h-10 w-auto opacity-90 hover:opacity-100 transition"
-            />
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Get_it_on_Google_play.svg"
-              alt="Google Play"
-              className="h-10 w-auto opacity-90 hover:opacity-100 transition"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* === Copyrighthänvisning === */}
-      <div className="border-t border-gray-700 text-center py-4 text-sm text-gray-500">
-        © {new Date().getFullYear()} GigaSport. Alla rättigheter reserverade.
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-6">
+          © {new Date().getFullYear()} GigaSport. Alla rättigheter reserverade.
+        </p>
       </div>
     </footer>
   );

@@ -4,6 +4,8 @@ import TeamPage from "../features/sports/pages/TeamPage";
 import LeagueSchedulePage from "../features/sports/pages/LeagueSchedulePage";
 import { Header } from "../features/sports/components/Header";
 import GameEventPage from "../features/sports/pages/GameEventPage";
+import { Footer } from "../features/sports/components/Footer";
+import ContactPage from "../features/sports/pages/ContactPage";
 
 
 export default function App() {
@@ -28,8 +30,14 @@ export default function App() {
           <Route path="sports"
           element={<SportsPage />}/>
           <Route path="*" element={<Navigate to="/" replace />} />
+
+          <Route path="Contact"
+          element={<ContactPage/>}/>
+          
         </Routes>
       </main>
+
+      <Footer/>
     </div>
   );
 }
