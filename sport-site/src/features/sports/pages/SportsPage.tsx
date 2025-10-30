@@ -20,6 +20,7 @@ import type { DataHook } from "../types/datahook";
 import type { GenderFilter } from "../types/genderFilter";
 import { getLatestFinished, groupPlayoffEvents } from "../filters/useEventFilters";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Footer } from "../components/Footer";
 
 const PAGE_STATE_KEY = "sports/SportsPageState";
 
@@ -259,6 +260,7 @@ export default function SportsPage() {
           )}
         </div>
       </main>
+      <Footer/>
     </>
   );
 }
