@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Team } from "../../types/teams";
 
@@ -8,8 +8,8 @@ type TeamListProps = {
   error?: Error | null;
   disabled?: boolean;
   leagueId?: string | number;
-  searchQuery?: string;
   sportId?: string | number;
+  searchQuery?: string;
 };
 
 export default function TeamList({
@@ -18,28 +18,14 @@ export default function TeamList({
   error = null,
   disabled = false,
   leagueId,
-  searchQuery = "",
   sportId,
+  searchQuery = "",
 }: TeamListProps) {
   const navigate = useNavigate();
   const [bgUrl, setBgUrl] = useState<string | null>(null);
-  const isPlayoff = items.some((t) => t.opponent);
+  const isReady = !disabled && !loading && !error;
 
-    // 🟢 Logga vilket liga-id och sport-id som komponenten får
-  useEffect(() => {
-    console.log("leagueId:", leagueId ?? "(saknas)");
-    console.log("sportId:", sportId ?? "(saknas)");
-    console.log("antal lag:", items.length);
-  }, [leagueId, sportId, items.length]);
-
-  useEffect(() => {
-    if (searchQuery) {
-      setBgUrl(null);
-    }
-  }, [searchQuery]);
-
-  // 🧩 FIX: gemensam navigeringsfunktion
-  const handleNavigate = (t: any) => {
+  const handleNavigate = (t: Team) => {
     navigate(`/teams/${t.id}`, {
       state: {
         teamId: t.id,
@@ -56,8 +42,7 @@ export default function TeamList({
 
   return (
     <section className="relative overflow-hidden p-4 border border-gray-200 rounded-2xl bg-white shadow-sm">
-      {/* Bakgrundslogo */}
-      {bgUrl && (
+      {bgUrl && !searchQuery && (
         <img
           src={bgUrl}
           alt=""
@@ -67,21 +52,20 @@ export default function TeamList({
       )}
 
       <h3 className="text-xl font-bold mb-4 bg-gradient-to-r from-indigo-600 to-emerald-600 bg-clip-text text-transparent">
-        {isPlayoff ? "Slutspel" : "Tabell"}
+        Tabell
       </h3>
 
       {disabled && <p className="opacity-70">Välj en liga.</p>}
       {!disabled && loading && <p>Laddar…</p>}
       {!disabled && error && <p className="text-red-600">Fel: {error.message}</p>}
 
-      {!disabled && !loading && !error && items.length === 0 && searchQuery && (
+      {isReady && items.length === 0 && searchQuery && (
         <p className="text-sm text-gray-500 italic">
           Inga lag matchade sökningen “{searchQuery}”.
         </p>
       )}
 
-      {/* === TABELL (ej slutspel) === */}
-      {!disabled && !loading && !error && !isPlayoff && items.length > 0 && (
+      {isReady && items.length > 0 && (
         <div className="w-full overflow-x-auto">
           <div className="hidden sm:grid sm:grid-cols-12 text-gray-500 text-sm font-semibold border-b border-gray-300 pb-2 mb-2">
             <div className="col-span-6 pl-2">Lag</div>
@@ -98,7 +82,6 @@ export default function TeamList({
               <li key={t.id}>
                 <button
                   type="button"
-                  // 🧩 FIX: använd gemensam navigate-funktion
                   onClick={() => handleNavigate(t)}
                   onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
                   onMouseLeave={() => setBgUrl(null)}
@@ -122,12 +105,14 @@ export default function TeamList({
                     </span>
                   </div>
 
+                  {/* Mobilvy */}
                   <div className="flex justify-between w-full sm:hidden text-sm text-gray-600">
                     <span>M: {t.gamesPlayed ?? "-"}</span>
                     <span>+/−: {t.goalDifference ?? "-"}</span>
                     <span>P: {t.points ?? "-"}</span>
                   </div>
 
+                  {/* Desktop-vy */}
                   <div className="hidden sm:flex col-span-6 justify-around text-gray-700 font-medium">
                     <span className="w-8 text-center">{t.gamesPlayed ?? "-"}</span>
                     <span className="w-8 text-center">{t.goalDifference ?? "-"}</span>
@@ -143,43 +128,6 @@ export default function TeamList({
             ))}
           </ul>
         </div>
-      )}
-
-      {/* === SLUTSPEL === */}
-      {!disabled && !loading && !error && isPlayoff && (
-        <ul className="flex flex-col gap-2">
-          {items.map((t) => (
-            <li key={t.id + (t.opponent || "")}>
-              <button
-                type="button"
-                // 🧩 FIX: använd gemensam navigate-funktion
-                onClick={() => handleNavigate(t)}
-                onMouseEnter={() => setBgUrl(t.logos?.small ?? null)}
-                onMouseLeave={() => setBgUrl(null)}
-                className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-gray-100 bg-white shadow-sm hover:shadow-md transition-all duration-150 hover:bg-gray-50"
-              >
-                <div className="flex items-center gap-2">
-                  {t.logos?.small && (
-                    <img
-                      src={t.logos.small}
-                      alt=""
-                      className="h-6 w-6 object-contain"
-                    />
-                  )}
-                  <span className="font-medium text-gray-800">
-                    {t.name}
-                    {t.opponent && ` - ${t.opponent}`}
-                  </span>
-                </div>
-                {t.homeScore !== undefined && t.awayScore !== undefined && (
-                  <span className="text-sm font-semibold text-gray-700">
-                    {t.homeScore} – {t.awayScore}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   );

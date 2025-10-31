@@ -4,18 +4,15 @@ export default function ContactMenu() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Hämta ev. skickad state (t.ex. { from: "sports" })
   const from = location.state?.from ?? null;
 
-const handleBack = () => {
-  if (from) {
-    // 🔙 Gå tillbaka om användaren kom någonstans ifrån
-    navigate(-1);
-  } else {
-    // 🏠 Annars, gå till startsidan (eller valfri fallback)
-    navigate("/", { replace: true });
-  }
-};
+  const handleBack = () => {
+    if (from) {
+      navigate(-1);
+    } else {
+      navigate("/", { replace: true });
+    }
+  };
 
   return (
     <nav className="flex items-center justify-between mb-8">

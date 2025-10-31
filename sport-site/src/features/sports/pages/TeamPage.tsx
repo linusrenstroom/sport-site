@@ -19,7 +19,6 @@ export default function TeamPage() {
   const { teamId: paramTeamId } = useParams();
   const loc = useLocation() as { state?: LocState };
 
-  // 👇 Prioritera state från navigation, fallback till URL-param
   const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
 
@@ -37,7 +36,6 @@ export default function TeamPage() {
     | "points-over-time"
   >("point");
 
-  // 🔹 Hooks
   const {
     data: lineup = [],
     formation,
@@ -65,18 +63,13 @@ export default function TeamPage() {
     ? playersHook
     : { data: [], loading: false, err: null };
 
-  const {
-    data: pointsData,
-    loading: pointsLoading,
-    error: pointsError,
-  } = useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
+  const { data: pointsData, loading: pointsLoading, error: pointsError } =
+    useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
 
-  // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
   const past5 = getLatestFinished(teamEvents, 5);
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
 
-  // 🔹 Formation
   const groupedLineup = formation
     ? groupLineupByFormation(lineup, formation)
     : null;

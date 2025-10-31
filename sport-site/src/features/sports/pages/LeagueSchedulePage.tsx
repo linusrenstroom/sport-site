@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { useEvents } from "../hooks/index";
 
@@ -25,14 +25,14 @@ export default function LeagueSchedulePage() {
 
     const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
 
-    // --- Hämta liga-ID ---
+    //Gör om liga id från url
     function parseLeagueId(value?: string | number | null) {
         if (value == null) return null;
         return isNaN(Number(value)) ? String(value) : Number(value);
     }
     const selectedLeagueId = parseLeagueId(leagueIdParam ?? navState.leagueId);
 
-    // --- Hämta matcher via hook ---
+    //Hämta matcher via hook
     const events: DataHook<EventItem> = useEvents(selectedLeagueId);
 
     const matchDates = useMemo(() => {

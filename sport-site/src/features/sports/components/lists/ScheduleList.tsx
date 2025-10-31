@@ -1,4 +1,3 @@
-// src/features/sports/components/ScheduleList.tsx
 import { useLocation, useNavigate } from "react-router-dom";
 import type { EventItem } from "../../types/event-item";
 import { formatEventDate } from "../../filters/useEventFilters";
@@ -23,7 +22,6 @@ export default function ScheduleList({
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Hämta ev. skickad liga-info
   const leagueName = (location.state as any)?.leagueName ?? null;
 
   if (disabled) return null;
@@ -65,20 +63,18 @@ export default function ScheduleList({
           return (
             <li
               key={ev.id}
-              // 👇 Navigera till matchfakta-sidan med extra "from" info
               onClick={() =>
                 navigate(`/events/${ev.id}/matchfacts`, {
                   state: {
                     eventId: ev.id,
                     leagueName: leagueName ?? ev.league?.name,
                     leagueId,
-                    from: "schedule", // 👈 viktigt för tillbaka-knappen
+                    from: "schedule",
                   },
                 })
               }
               className="border rounded-xl p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer hover:bg-gray-50 active:scale-[0.99]"
             >
-              {/* Datum och status */}
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-gray-500">
                   {formatEventDate(ev.startDate)}
@@ -92,9 +88,7 @@ export default function ScheduleList({
                 </span>
               </div>
 
-              {/* Lag + resultat */}
               <div className="flex items-center justify-between">
-                {/* Hemmalag */}
                 <div className="flex items-center gap-2 w-1/3 justify-end text-right">
                   {ev.homeTeam?.logos?.small && (
                     <img
@@ -108,7 +102,6 @@ export default function ScheduleList({
                   </span>
                 </div>
 
-                {/* Resultat */}
                 <div className="w-1/3 text-center">
                   {isFinished ? (
                     <span className="font-bold text-lg">
@@ -119,7 +112,6 @@ export default function ScheduleList({
                   )}
                 </div>
 
-                {/* Bortalag */}
                 <div className="flex items-center gap-2 w-1/3 justify-start text-left">
                   <span className="font-medium truncate">
                     {ev.visitingTeam?.name ?? "—"}

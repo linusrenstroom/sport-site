@@ -1,9 +1,9 @@
 // src/features/sports/pages/GameEventPage.tsx
 import { useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams} from "react-router-dom";
 
 import GameEventMenu from "../components/menus/GameEventMenu";
-import GameResultPicture from "../components/GameResultPicture";
+import GameResultPicture from "../components/GameEventList";
 import GameStatistics from "../components/GameStatistics";
 
 import { useGameEventById } from "../hooks/index";
