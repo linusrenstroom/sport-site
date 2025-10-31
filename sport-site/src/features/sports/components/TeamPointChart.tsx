@@ -21,6 +21,8 @@ export default function TeamPointsChart({ data, loading, error }: Props) {
   if (!data.length)
     return <p className="text-gray-500 italic">Ingen data tillgänglig</p>;
 
+  console.log("chart data", data);
+
   return (
     <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
       <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
@@ -45,13 +47,29 @@ export default function TeamPointsChart({ data, loading, error }: Props) {
               position: "insideLeft",
             }}
           />
-          <Tooltip />
+          <Tooltip
+            content={({ label, payload }) => {
+              if (!payload || payload.length === 0) return null;
+              const points = payload[0].value;
+              return (
+                <div className="bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 p-2 rounded shadow text-sm">
+                  <div className="font-semibold text-gray-900 dark:text-gray-100">
+                    Omgång {label}
+                  </div>
+                  <div className="text-indigo-600 dark:text-indigo-400">
+                    {points} poäng
+                  </div>
+                </div>
+              );
+            }}
+          />
+
           <Line
             type="monotone"
             dataKey="points"
             stroke="#6366f1"
             strokeWidth={2}
-            dot={{ r: 1 } }
+            dot={{ r: 1 }}
           />
         </LineChart>
       </ResponsiveContainer>

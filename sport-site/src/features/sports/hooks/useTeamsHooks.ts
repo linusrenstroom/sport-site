@@ -363,11 +363,15 @@ export function useFilteredTeams(searchQuery: string) {
 }
 
 
+
+
+
+
 type RoundPoint = { round: number; points: number };
 
 export function useTeamPointsOverRounds(
-  leagueId: string | number | null,
-  teamId: string | number | null
+  leagueId: string | number,
+  teamId: string | number
 ) {
   const [data, setData] = useState<RoundPoint[]>([]);
   const [loading, setLoading] = useState(false);
@@ -384,27 +388,65 @@ export function useTeamPointsOverRounds(
     async function loadData() {
       setLoading(true);
       setError(null);
-      const rounds: RoundPoint[] = [];
 
       try {
-        
-        for (let round = 1; round <= 30; round++) {
-          const res = await SportsApi.teamStandingsByRound(leagueId ?? "", round ?? "");
 
-          const standings =
-            res?.groups?.[0]?.standings ??
-            [];
+        const baseRes = await SportsApi.teamsByLeague(leagueId).catch((err) => {
 
-          if (!standings.length) break;
+          if (String(err).includes("404")) return null;
+          throw err;
+        });
 
-          const team = standings.find(
+        if (!baseRes) {
+          if (!cancelled) setData([]);
+          return;
+        }
+
+        const standings = baseRes?.groups?.[0]?.standings ?? [];
+        if (!standings.length) {
+          if (!cancelled) setData([]);
+          return;
+        }
+
+        const team = standings.find(
+          (s: any) => String(s.team.id) === String(teamId)
+        );
+        if (!team) {
+          if (!cancelled) setData([]);
+          return;
+        }
+
+
+        const gpObj = team.stats.find((s: any) => s.name === "gp");
+        const totalRounds = gpObj ? Number(gpObj.value) : 0;
+
+        if (totalRounds === 0) {
+          if (!cancelled) setData([]);
+          return;
+        }
+
+        const rounds: RoundPoint[] = [];
+
+
+        for (let round = 1; round <= totalRounds; round++) {
+          const res = await SportsApi.teamStandingsByRound(
+            leagueId,
+            round
+          ).catch((err) => {
+            if (String(err).includes("404")) return null;
+            throw err;
+          });
+
+          if (!res) continue; // hoppa över om ingen data för ronden
+
+          const standings = res?.groups?.[0]?.standings ?? [];
+          const teamRound = standings.find(
             (s: any) => String(s.team.id) === String(teamId)
           );
 
-          if (!team) continue;
+          if (!teamRound) continue;
 
-          
-          const ptsObj = team.stats.find((s: any) => s.name === "pts");
+          const ptsObj = teamRound.stats.find((s: any) => s.name === "pts");
           const pts = ptsObj ? Number(ptsObj.value) : 0;
 
           rounds.push({ round, points: pts });
@@ -427,4 +469,3 @@ export function useTeamPointsOverRounds(
 
   return { data, loading, error };
 }
-

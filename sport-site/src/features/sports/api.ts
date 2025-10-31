@@ -59,7 +59,7 @@ export const SportsApi = {
       .then(res => res?.event ?? null),
 
 
-      teamStandingsByRound: (leagueId: string | number, round: number) =>
+  teamStandingsByRound: (leagueId: string | number, round: number) =>
     api<any>(
       `/leagues/${leagueId}/standings?sort=stats.pts&statsType=OVERALL&type=TOTAL&size=LARGE&round=${round}`
     ),
