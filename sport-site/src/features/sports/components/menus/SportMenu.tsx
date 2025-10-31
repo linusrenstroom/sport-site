@@ -1,6 +1,3 @@
-import React from "react";
-
-// === Typdefinition för en sport ===
 type Sport = {
   id: string | number;
   name: string;

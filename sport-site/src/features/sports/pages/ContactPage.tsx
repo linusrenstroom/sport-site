@@ -1,4 +1,4 @@
-import ContactInfoList from "../components/ContactInfoList";
+import ContactInfoList from "../components/lists/ContactInfoList";
 import LinusPicture from "../../../assets/contactPictures/Linus.jpg";
 import MartinPicture from "../../../assets/contactPictures/Martin.jpg";
 import HampusPicture from "../../../assets/contactPictures/Hampus.jpg";

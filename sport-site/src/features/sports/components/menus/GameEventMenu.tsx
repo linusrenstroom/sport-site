@@ -1,8 +1,7 @@
-// src/features/sports/components/GameEventMenu.tsx
 import { useNavigate, useLocation } from "react-router-dom";
 
 type Props = {
-  activeTab: "events" | "stats" | "comments";
+  activeTab: "events" | "stats";
   onTabChange: (tab: "events" | "stats") => void;
 };
 
@@ -10,16 +9,13 @@ export default function GameEventMenu({ activeTab, onTabChange }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Om vi skickade med state från ScheduleList (leagueId, leagueName osv)
   const state = location.state as { leagueId?: number | string; leagueName?: string } | null;
   const leagueId = state?.leagueId;
 
   const handleBack = () => {
-    // Om vi vet vilken liga det gällde, gå till schema för den
     if (leagueId) {
       navigate(`/leagues/${leagueId}/schedule`, { state });
     } else {
-      // Annars bara gå tillbaka i historiken
       navigate(-1);
     }
   };

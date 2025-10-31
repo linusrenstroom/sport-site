@@ -14,8 +14,8 @@ type Props = {
   maxVisible?: number;
   gender: GenderFilter;
   onChangeGender: (value: GenderFilter) => void;
-  autoPick?: boolean; // default true
-  persistenceKey?: string; // default "sports/compactLeaguePicker"
+  autoPick?: boolean;
+  persistenceKey?: string;
 };
 
 const DEFAULT_PERSISTENCE_KEY = "sports/compactLeaguePicker";
@@ -34,13 +34,6 @@ export default function CompactLeaguePicker({
   autoPick = true,
   persistenceKey = DEFAULT_PERSISTENCE_KEY,
 }: Props) {
-    useEffect(() => {
-    console.log("📦 CompactLeaguePicker:");
-    console.log("   ➤ selectedLeagueIdIn:", selectedLeagueIdIn ?? "(ingen)");
-    console.log("   ➤ antal ligor:", items.length);
-    console.log("   ➤ showPlayoffs:", showPlayoffs);
-    console.log("   ➤ könsfilter:", gender);
-  }, [selectedLeagueIdIn, items.length, showPlayoffs, gender]);
   const hasPlayoffLeagues = items?.some((l) => /(Final|Kval)/i.test(l.name));
   const [showAll, setShowAll] = useState(false);
 
@@ -62,7 +55,6 @@ export default function CompactLeaguePicker({
   const filtersAreNeutral =
     (selectedMainLeague ?? "") === "" && (selectedSeason ?? "") === "";
 
-  // --- HYDRERING VID MOUNT (behålls om du använder denna komponent på flera ställen) ---
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -101,14 +93,11 @@ export default function CompactLeaguePicker({
         onSelect?.((parsed.selectedLeagueId as League["id"] | null) ?? null);
       }
     } catch {
-      // ignore
     } finally {
       hasHydratedRef.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Synka dropdowns endast för auto/external och om filtren är neutrala
   useEffect(() => {
     if (!selectedLeagueIdIn) return;
     if (!hasHydratedRef.current) return;
@@ -154,7 +143,6 @@ export default function CompactLeaguePicker({
     filtersAreNeutral,
   ]);
 
-  // Autopick (av när Liga = Alla)
   useEffect(() => {
     if (!autoPick) return;
     if (!hasHydratedRef.current) return;
@@ -184,7 +172,7 @@ export default function CompactLeaguePicker({
       setSelectedSeason("");
       lastAutoPickRef.current = null;
       selectionOriginRef.current = null;
-      onSelect?.(null); // valfritt: rensa vald serie när "Alla"
+      onSelect?.(null);
     }
     setShowAll(false);
   };
@@ -202,7 +190,6 @@ export default function CompactLeaguePicker({
 
   if (loading) return <p>Laddar ligor…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
-  // ⚠️ Viktigt: visa inget “välkomst”-placeholder om items är tomma pga laddning
   if (!items.length) return null;
 
   const showToggleButton = filteredItems.length > maxVisible;
@@ -212,7 +199,6 @@ export default function CompactLeaguePicker({
       <div className="flex items-center justify-between gap-2 mb-3">
         <h3 className="text-lg font-semibold">Ligor och säsonger</h3>
 
-        {/* 👇 Enkel “Dam/Herr”-växel */}
         <div
           className="gender-toggle inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600"
           role="group"
@@ -248,9 +234,7 @@ export default function CompactLeaguePicker({
         </div>
       </div>
 
-      {/* Filterraden */}
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:flex-wrap">
-        {/* Liga */}
         <div className="flex-1 min-w-[220px]">
           <label htmlFor="liga" className="block text-sm font-medium mb-1">
             Liga
@@ -270,7 +254,6 @@ export default function CompactLeaguePicker({
           </select>
         </div>
 
-        {/* Säsong */}
         <div className="flex-1 min-w-[220px]">
           <label htmlFor="sasong" className="block text-sm font-medium mb-1">
             Säsong
@@ -291,16 +274,15 @@ export default function CompactLeaguePicker({
           </select>
         </div>
 
-        {/* Slutspel/kval */}
-        {hasPlayoffLeagues && (
+       
           <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
             <input
               id="slutspel"
               type="checkbox"
               checked={showPlayoffs}
               onChange={(e) => {
-                onTogglePlayoffs(e.target.checked); // toggla slutspelet
-                onSelect?.(null); // nollställ vald liga
+                onTogglePlayoffs(e.target.checked);
+                onSelect?.(null);
               }}
               className="h-4 w-4"
             />
@@ -308,10 +290,8 @@ export default function CompactLeaguePicker({
               Visa slutspel/kval
             </label>
           </div>
-        )}
       </div>
 
-      {/* Snabbval */}
       {filteredItems.length > 1 && (
         <div className="mt-3">
           <p className="text-sm text-gray-600 mb-2">
@@ -341,7 +321,6 @@ export default function CompactLeaguePicker({
   );
 }
 
-/** Lokala snabbknappar för snabbval av serie */
 function QuickLeagueButtons({
   list,
   selectedLeagueIdIn,

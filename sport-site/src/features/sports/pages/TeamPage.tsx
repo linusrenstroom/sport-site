@@ -19,7 +19,6 @@ export default function TeamPage() {
   const { teamId: paramTeamId } = useParams();
   const loc = useLocation() as { state?: LocState };
 
-  // 👇 Prioritera state från navigation, fallback till URL-param
   const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
 
@@ -39,7 +38,6 @@ export default function TeamPage() {
     |"points-over-time"
   >("point");
 
-  // 🔹 Hooks
   const {
     data: lineup = [],
     formation,
@@ -70,14 +68,10 @@ export default function TeamPage() {
   const { data: pointsData, loading: pointsLoading, error: pointsError } =
     useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
 
-
-
-  // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
   const past5 = getLatestFinished(teamEvents, 5);
   const upcoming5 = getUpcomingEvents(teamEvents, 5);
 
-  // 🔹 Formation
   const groupedLineup = formation
     ? groupLineupByFormation(lineup, formation)
     : null;
@@ -100,7 +94,6 @@ export default function TeamPage() {
 
   return (
     <div className="p-6">
-      {/* 🔙 Tillbaka */}
       <div className="mb-6">
         <Link
           to="/"
@@ -110,7 +103,6 @@ export default function TeamPage() {
         </Link>
       </div>
 
-      {/* === Titel + logga === */}
       <div className="flex items-center gap-3 mb-6">
         {loc.state?.logoUrl && (
           <img
@@ -139,7 +131,6 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {/* 🧭 HUVUDFLIKAR */}
       <div className="sticky top-0 z-20 bg-white pb-2 border-b border-gray-200 mb-6">
         <div className="flex gap-3">
           {[
@@ -169,7 +160,6 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {/* 🔹 UNDERFLIKAR */}
       <div className="flex gap-2 mb-5">
         {(mainTab === "playerStats" ? statTabs : teamTabs).map((tab) => (
           <button
@@ -189,7 +179,6 @@ export default function TeamPage() {
         ))}
       </div>
 
-      {/* === INNEHÅLL === */}
       {mainTab === "playerStats" && (
         <PlayerList
           players={players}

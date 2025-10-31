@@ -14,14 +14,9 @@ export const Footer = () => {
 
         <ul className="flex flex-col sm:flex-row items-center gap-6 text-lg">
           <li>
-            <a href="#" className="hover:text-sky-600 transition-colors duration-200">
-              Om GigaSport
-            </a>
-          </li>
-          <li>
             <Link
               to="/Contact"
-              onClick={handleScrollTop} // 👈 Lägg till scroll här
+              onClick={handleScrollTop}
               className="hover:text-sky-600 transition-colors duration-200"
             >
               Kontakta oss

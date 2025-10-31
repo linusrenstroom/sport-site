@@ -48,15 +48,12 @@ export default function PlayoffList({
         </div>
       )}
 
-
-      {/*  Matchdata visas om vi har matcher i playoff att visa */}
       {!loading && !error && groupedItems.length > 0 && (
         <div className="space-y-8">
           {groupedItems.map(({ key, matches, winner }) => {
             const first = matches[0];
             return (
               <div key={key}>
-                {/* Rubrik för en match serie */}
                 <div className="flex items-center justify-center gap-3 mb-3">
                   {first.homeTeam?.logos?.small && (
                     <img
@@ -79,7 +76,6 @@ export default function PlayoffList({
                   )}
                 </div>
 
-                {/* Matcher i en matchserie */}
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
                   {matches.map((ev) => (
                     <div
@@ -134,9 +130,7 @@ export default function PlayoffList({
                     </div>
                   ))}
                 </div>
-
-
-                {/* Vinnare visas om matchserien är klar */}
+                
                 {winner ?  (
                   <div className="text-right mt-2 text-sm font-semibold text-green-600 dark:text-green-400">
                     🏆 Vidare: {winner}

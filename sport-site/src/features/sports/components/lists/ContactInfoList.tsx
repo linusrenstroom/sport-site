@@ -1,8 +1,4 @@
-type Contact = {
-  imageUrl?: string;
-  name?: string;
-  email?: string;
-};
+import type { Contact } from "../../types/contacts";
 
 type ContactInfoListProps = {
   contacts: Contact[];
@@ -24,7 +20,6 @@ export default function ContactInfoList({ contacts }: ContactInfoListProps) {
           key={index}
           className="flex items-center gap-6 p-6 border border-gray-200 rounded-2xl bg-white shadow-sm hover:shadow-md transition dark:bg-gray-800 dark:border-gray-700"
         >
-          {/* Profilbild */}
           <div className="flex-shrink-0">
             {person.imageUrl ? (
               <img
@@ -39,7 +34,6 @@ export default function ContactInfoList({ contacts }: ContactInfoListProps) {
             )}
           </div>
 
-          {/* Kontaktinfo */}
           <div>
             <h4 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
               {person.name ?? "Namn saknas"}

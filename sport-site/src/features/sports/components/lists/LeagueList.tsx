@@ -43,7 +43,6 @@ export default function LeagueList({
     <section className="p-3 border border-gray-200 rounded-xl bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100">
       <h3 className="text-lg font-semibold mb-2">Ligor</h3>
 
-      {/* Filtersektion */}
       <div className="mb-3 flex flex-col gap-3">
         <button
           onClick={() => setShowPlayoffs(!showPlayoffs)}
@@ -90,7 +89,6 @@ export default function LeagueList({
         )}
       </div>
 
-      {/* Lista */}
       <ul className="list-none m-0 p-0">
         {filteredItems.map((l) => {
           const active = selectedLeagueIdIn === l.id;
