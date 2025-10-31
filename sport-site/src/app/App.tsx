@@ -6,6 +6,7 @@ import { Header } from "../features/sports/components/Header";
 import GameEventPage from "../features/sports/pages/GameEventPage";
 import { Footer } from "../features/sports/components/Footer";
 import ContactPage from "../features/sports/pages/ContactPage";
+import NonExistingPage from "../features/sports/pages/NonExistingPage";
 
 
 export default function App() {
@@ -29,7 +30,7 @@ export default function App() {
           />
           <Route path="sports"
           element={<SportsPage />}/>
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element= {<NonExistingPage/>} />
 
           <Route path="Contact"
           element={<ContactPage/>}/>
