@@ -3,17 +3,17 @@ import { useState } from "react";
 import { useEvents, useLatestLineup, usePlayers } from "../hooks/index";
 import PlayerList from "../components/lists/PlayerList";
 import Lineup from "../components/Lineup";
+import EventList from "../components/lists/EventList";
+import TeamPointsChart from "../components/TeamPointChart";
+import TeamMenu from "../components/menus/TeamMenu";
 import {
   getEventsForTeam,
   getLatestFinished,
   getUpcomingEvents,
   groupLineupByFormation,
 } from "../filters/useEventFilters";
-import EventList from "../components/lists/EventList";
-import type { LocState } from "../types/LocState"
+import type { LocState } from "../types/LocState";
 import { useTeamPointsOverRounds } from "../hooks/useTeamsHooks";
-import TeamPointsChart from "../components/TeamPointChart";
-
 
 export default function TeamPage() {
   const { teamId: paramTeamId } = useParams();
@@ -22,8 +22,6 @@ export default function TeamPage() {
   // 👇 Prioritera state från navigation, fallback till URL-param
   const teamId = loc.state?.teamId ?? paramTeamId ?? null;
   const leagueId = loc.state?.leagueId ?? null;
-
-  console.log("lag id", teamId);
 
   const [mainTab, setMainTab] = useState<"playerStats" | "team">("playerStats");
   const [subTab, setSubTab] = useState<
@@ -36,7 +34,7 @@ export default function TeamPage() {
     | "team-stats"
     | "lineup"
     | "past5"
-    |"points-over-time"
+    | "points-over-time"
   >("point");
 
   // 🔹 Hooks
@@ -46,13 +44,13 @@ export default function TeamPage() {
     loading: lineupLoading,
     err: lineupErr,
   } = useLatestLineup(teamId ?? null, leagueId);
+
   const {
     data: events,
     loading: eventsLoading,
     err: eventsErr,
   } = useEvents(leagueId);
 
-  console.log("liga id", leagueId);
   const isStatsTab =
     mainTab === "playerStats" &&
     ["point", "assist", "scoring", "booking", "send-off"].includes(subTab);
@@ -67,10 +65,11 @@ export default function TeamPage() {
     ? playersHook
     : { data: [], loading: false, err: null };
 
-  const { data: pointsData, loading: pointsLoading, error: pointsError } =
-    useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
-
-
+  const {
+    data: pointsData,
+    loading: pointsLoading,
+    error: pointsError,
+  } = useTeamPointsOverRounds(leagueId ?? "", teamId ?? "");
 
   // 🔹 Eventlogik
   const teamEvents = getEventsForTeam(events ?? [], teamId ?? "");
@@ -82,177 +81,94 @@ export default function TeamPage() {
     ? groupLineupByFormation(lineup, formation)
     : null;
 
-  const statTabs = [
-    { label: "Poäng", value: "point" },
-    { label: "Assist", value: "assist" },
-    { label: "Mål", value: "scoring" },
-    { label: "Gula kort", value: "booking" },
-    { label: "Röda kort", value: "send-off" },
-  ];
-
-  const teamTabs = [
-    { label: "Kommande matcher", value: "upcoming" },
-    { label: "Senast spelade matcher", value: "past5" },
-    { label: "Senaste startelva", value: "lineup" },
-    { label: "Poängutveckling", value: "points-over-time" },
-
-  ];
-
   return (
     <div className="p-6">
-      {/* 🔙 Tillbaka */}
-      <div className="mb-6">
-        <Link
-          to="/"
-          className="text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
-        >
-          ← Tillbaka
-        </Link>
-      </div>
 
-      {/* === Titel + logga === */}
-      <div className="flex items-center gap-3 mb-6">
-        {loc.state?.logoUrl && (
-          <img
-            src={loc.state.logoUrl}
-            alt=""
-            className="w-10 h-10 object-contain rounded"
-          />
-        )}
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">
-            {loc.state?.teamName ?? "Lag"}
-          </h2>
-          <p className="text-sm text-gray-500">
-            {loc.state?.sportName} • {loc.state?.leagueName}
-            {loc.state?.gender
-              ? ` • ${loc.state.gender === "men"
-                ? "Herr"
-                : loc.state.gender === "women"
-                  ? "Dam"
-                  : loc.state.gender === "mixed"
-                    ? "Mix"
-                    : loc.state.gender
-              }`
-              : ""}
-          </p>
-        </div>
-      </div>
+      <TeamMenu
+        mainTab={mainTab}
+        subTab={subTab}
+        onMainTabChange={(tab) => {
+          setMainTab(tab);
+          setSubTab(tab === "playerStats" ? "point" : "upcoming");
+        }}
+        onSubTabChange={setSubTab}
+        teamInfo={{
+          logoUrl: loc.state?.logoUrl,
+          teamName: loc.state?.teamName,
+          sportName: loc.state?.sportName,
+          leagueName: loc.state?.leagueName,
+          gender: loc.state?.gender,
+        }}
+      />
 
-      {/* 🧭 HUVUDFLIKAR */}
-      <div className="sticky top-0 z-20 bg-white pb-2 border-b border-gray-200 mb-6">
-        <div className="flex gap-3">
-          {[
-            { label: "Spelarstatistik", value: "playerStats" },
-            { label: "Truppinformation", value: "team" },
-          ].map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => {
-                setMainTab(tab.value as typeof mainTab);
-                setSubTab(
-                  tab.value === "playerStats" ? "point" : "upcoming"
-                );
-              }}
-              className={`relative px-5 py-2 rounded-md text-sm font-semibold transition-colors duration-200
-                ${mainTab === tab.value
-                  ? "text-indigo-600"
-                  : "text-gray-500 hover:text-indigo-500"
-                }`}
-            >
-              {tab.label}
-              {mainTab === tab.value && (
-                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-indigo-600 rounded-t-md transition-all duration-300" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 🔹 UNDERFLIKAR */}
-      <div className="flex gap-2 mb-5">
-        {(mainTab === "playerStats" ? statTabs : teamTabs).map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => setSubTab(tab.value as typeof subTab)}
-            className={`relative px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200
-              ${subTab === tab.value
-                ? "text-indigo-600 bg-indigo-50 shadow-sm"
-                : "text-gray-600 hover:text-indigo-500 hover:bg-gray-50"
-              }`}
-          >
-            {tab.label}
-            {subTab === tab.value && (
-              <span className="absolute bottom-0 left-0 w-full h-[2px] bg-indigo-600 rounded-t-md" />
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* === INNEHÅLL === */}
       {mainTab === "playerStats" && (
         <PlayerList
           players={players}
-          statLabel={statTabs.find((t) => t.value === subTab)?.label ?? ""}
+          statLabel={
+            ({
+              point: "Poäng",
+              assist: "Assist",
+              scoring: "Mål",
+              booking: "Gula kort",
+              "send-off": "Röda kort",
+            } as Record<string, string>)[subTab] ?? ""
+          }
           loading={loading}
           error={err}
         />
       )}
 
-      {mainTab === "team" && (
-        <>
-          {subTab === "upcoming" && (
-            <>
-              <h3 className="text-xl font-semibold mb-3">Kommande matcher</h3>
-              <EventList
-                items={upcoming5}
-                loading={eventsLoading}
-                error={eventsErr}
-                leagueId={leagueId ?? undefined}
-              />
-            </>
-          )}
+      <>
+        {subTab === "upcoming" && (
+          <>
+            <h3 className="text-xl font-semibold mb-3">Kommande matcher</h3>
+            <EventList
+              items={upcoming5}
+              loading={eventsLoading}
+              error={eventsErr}
+              leagueId={leagueId ?? undefined}
+            />
+          </>
+        )}
 
-          {subTab === "past5" && (
-            <>
-              <h3 className="text-xl font-semibold mb-3">
-                Senast 5 spelade matcher
-              </h3>
-              <EventList
-                items={past5}
-                loading={eventsLoading}
-                error={eventsErr}
-                leagueId={leagueId ?? undefined}
-              />
-            </>
-          )}
+        {subTab === "past5" && (
+          <>
+            <h3 className="text-xl font-semibold mb-3">
+              Senast 5 spelade matcher
+            </h3>
+            <EventList
+              items={past5}
+              loading={eventsLoading}
+              error={eventsErr}
+              leagueId={leagueId ?? undefined}
+            />
+          </>
+        )}
 
-          {subTab === "points-over-time" && (
-            <>
-              <h3 className="text-xl font-semibold mb-3">Poängutveckling</h3>
-              <TeamPointsChart
-                data={pointsData}
-                loading={pointsLoading}
-                error={pointsError}
-              />
-            </>
-          )}
+        {subTab === "points-over-time" && (
+          <>
+            <h3 className="text-xl font-semibold mb-3">Poängutveckling</h3>
+            <TeamPointsChart
+              data={pointsData}
+              loading={pointsLoading}
+              error={pointsError}
+            />
+          </>
+        )}
 
+        {subTab === "lineup" && (
+          <>
+            <h3 className="text-xl font-semibold mb-3">Senaste startelva</h3>
+            <Lineup
+              loading={lineupLoading}
+              error={lineupErr}
+              lineup={lineup}
+              groupedLineup={groupedLineup}
+            />
+          </>
+        )}
+      </>
 
-
-          {subTab === "lineup" && (
-            <>
-              <h3 className="text-xl font-semibold mb-3">Senaste startelva</h3>
-              <Lineup
-                loading={lineupLoading}
-                error={lineupErr}
-                lineup={lineup}
-                groupedLineup={groupedLineup}
-              />
-            </>
-          )}
-        </>
-      )}
     </div>
   );
 }
