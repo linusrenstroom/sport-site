@@ -30,7 +30,7 @@ export default function GameEventMenu({ activeTab, onTabChange }: Props) {
         onClick={handleBack}
         className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-indigo-600 transition"
       >
-        <span className="text-lg">←</span> Tillbaka till schema
+        <span className="text-lg">←</span> Tillbaka 
       </button>
 
       <div className="flex gap-3">

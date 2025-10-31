@@ -64,7 +64,10 @@ export default function EventList({
             <button
               type="button"
               className="flex items-center gap-2 w-full text-left px-3 py-2 rounded-md border border-transparent bg-transparent cursor-pointer transition-colors duration-300 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus-visible:outline-offset-2 dark:bg-transparent dark:text-gray-100 dark:border-transparent dark:hover:bg-gray-700"
-            >
+           onClick={() => 
+            navigate(`/events/${ev.id}/matchfacts`)
+           }
+           >
               <span className="font-semibold dark:text-gray-50">
                 <span className="block text-sm text-gray-600 dark:text-gray-400">
                   {formatEventDate(ev.startDate)}
