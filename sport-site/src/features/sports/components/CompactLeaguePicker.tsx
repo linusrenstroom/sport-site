@@ -274,7 +274,8 @@ export default function CompactLeaguePicker({
           </select>
         </div>
 
-       
+
+        {hasPlayoffLeagues && (
           <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
             <input
               id="slutspel"
@@ -290,6 +291,7 @@ export default function CompactLeaguePicker({
               Visa slutspel/kval
             </label>
           </div>
+        )}
       </div>
 
       {filteredItems.length > 1 && (
