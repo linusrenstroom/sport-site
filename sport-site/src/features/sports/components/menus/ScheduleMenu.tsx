@@ -1,6 +1,5 @@
 // src/features/schedule/components/ScheduleMenu.tsx
 import { useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
 
 export default function ScheduleMenu() {
   const navigate = useNavigate();
@@ -10,40 +9,46 @@ export default function ScheduleMenu() {
   const sportId = state?.sportId;
 
   const handleBack = () => {
-    // Om vi vet vilken liga det gällde, gå till schema för den
     if (leagueId) {
-      navigate(`/sports`, { state: {sportId, leagueId}});
+      navigate(`/sports`, { state: { sportId, leagueId } });
     } else {
-      // Annars bara gå tillbaka i historiken
       navigate(-1);
     }
   };
 
   return (
-    <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
-      <div className="border-b border-gray-200 bg-white/90 backdrop-blur">
-        <div className="grid grid-cols-3 items-center py-3 px-4 sm:px-6 lg:px-8">
-          {/* Vänster: Tillbaka-knapp */}
-          <div className="justify-self-start">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 active:scale-[0.98] transition"
-              aria-label="Tillbaka"
-            >
-              <span aria-hidden>←</span> Tillbaka
-            </button>
-          </div>
+    <header
+      className="
+        relative w-full border-b border-gray-200 dark:border-gray-700
+        pb-4 mb-6 flex items-center justify-between
+      "
+    >
+      {/* 🔙 Tillbaka-knapp — alltid uppe till vänster */}
+      <button
+        onClick={handleBack}
+        className="
+          inline-flex items-center gap-2 px-5 py-2 rounded-full
+          bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
+          text-white font-medium shadow-md hover:shadow-lg
+          transition-all duration-300 active:scale-[0.97]
+          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-400
+        "
+      >
+        ← Tillbaka
+      </button>
 
-          {/* Mitten: Titel */}
-          <h1 className="justify-self-center text-lg font-semibold text-gray-800">
-            Spelschema
-          </h1>
+      {/* 🏟️ Titel — centreras automatiskt */}
+      <h1
+        className="
+          absolute left-1/2 -translate-x-1/2 text-3xl font-extrabold
+          text-gray-900 dark:text-white tracking-tight
+        "
+      >
+        Spelschema
+      </h1>
 
-          {/* Höger: tom plats för framtida knappar */}
-          <div className="justify-self-end" />
-        </div>
-      </div>
-    </div>
+      {/* Högersida — reserverad för ev. filter / inställningar */}
+      <div className="w-[100px]" />
+    </header>
   );
 }
