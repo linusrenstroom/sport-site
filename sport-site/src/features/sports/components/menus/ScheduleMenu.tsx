@@ -9,34 +9,45 @@ export default function ScheduleMenu() {
 
   const handleBack = () => {
     if (leagueId) {
-      navigate(`/sports`, { state: {sportId, leagueId}});
+      navigate(`/sports`, { state: { sportId, leagueId } });
     } else {
       navigate(-1);
     }
   };
 
   return (
-    <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
-      <div className="border-b border-gray-200 bg-white/90 backdrop-blur">
-        <div className="grid grid-cols-3 items-center py-3 px-4 sm:px-6 lg:px-8">
-          <div className="justify-self-start">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 active:scale-[0.98] transition"
-              aria-label="Tillbaka"
-            >
-              <span aria-hidden>←</span> Tillbaka
-            </button>
-          </div>
+    <header
+      className="
+        relative w-full border-b border-gray-200 dark:border-gray-700
+        pb-4 mb-6 flex items-center justify-between
+      "
+    >
+      {/* 🔙 Tillbaka-knapp — alltid uppe till vänster */}
+      <button
+        onClick={handleBack}
+        className="
+          inline-flex items-center gap-2 px-5 py-2 rounded-full
+          bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
+          text-white font-medium shadow-md hover:shadow-lg
+          transition-all duration-300 active:scale-[0.97]
+          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-400
+        "
+      >
+        ← Tillbaka
+      </button>
 
-          <h1 className="justify-self-center text-lg font-semibold text-gray-800">
-            Spelschema
-          </h1>
+      {/* 🏟️ Titel — centreras automatiskt */}
+      <h1
+        className="
+          absolute left-1/2 -translate-x-1/2 text-3xl font-extrabold
+          text-gray-900 dark:text-white tracking-tight
+        "
+      >
+        Spelschema
+      </h1>
 
-          <div className="justify-self-end" />
-        </div>
-      </div>
-    </div>
+      {/* Högersida — reserverad för ev. filter / inställningar */}
+      <div className="w-[100px]" />
+    </header>
   );
 }

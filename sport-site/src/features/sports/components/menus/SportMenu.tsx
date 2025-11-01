@@ -1,3 +1,5 @@
+import React from "react";
+
 type Sport = {
   id: string | number;
   name: string;
@@ -19,11 +21,11 @@ export default function SportMenu({
   onChangeOut,
 }: SportMenuProps) {
   if (loading) {
-    return <p>Laddar sporter...</p>;
+    return <p className="text-gray-500 dark:text-gray-400 animate-pulse">Laddar sporter...</p>;
   }
 
   if (error) {
-    return <p className="text-red-600">Fel: {error.message}</p>;
+    return <p className="text-red-500 font-medium">Fel: {error.message}</p>;
   }
 
   if (!items.length) {
@@ -31,7 +33,10 @@ export default function SportMenu({
   }
 
   return (
-    <nav className="flex flex-wrap gap-2" aria-label="Sportmeny">
+    <nav
+      className="flex flex-wrap gap-3 justify-center md:justify-start"
+      aria-label="Sportmeny"
+    >
       {items.map((sport) => {
         const active = sport.id === selectedSportIdIn;
 
@@ -41,9 +46,20 @@ export default function SportMenu({
             type="button"
             aria-pressed={active}
             onClick={() => onChangeOut?.(sport.id)}
-            className={`px-3 py-2 rounded-md border border-gray-200 bg-white text-gray-900 cursor-pointer transition-colors duration-300 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus-visible:outline-offset-2 
-              dark:bg-black dark:border-gray-800 dark:text-white dark:hover:bg-[#111]
-              ${active ? "bg-blue-50 border-blue-500 text-blue-800 shadow-inner dark:bg-white dark:text-black dark:border-blue-500" : ""}`}
+            className={`
+              relative px-4 py-2.5 rounded-xl font-semibold text-sm sm:text-base
+              transition-all duration-300 ease-out cursor-pointer select-none
+              border border-transparent
+              ${
+                active
+                  ? // 🔵 Aktiv sport (renare, utan underline)
+                    "text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 shadow-[0_0_10px_rgba(99,102,241,0.45)] dark:shadow-[0_0_12px_rgba(99,102,241,0.5)] scale-[1.04]"
+                  : // ⚪ Inaktiv sport
+                    "bg-white/70 text-gray-800 dark:bg-gray-800/70 dark:text-gray-200 hover:bg-gradient-to-r hover:from-gray-100 hover:to-gray-200 dark:hover:from-gray-700 dark:hover:to-gray-800 hover:shadow-md"
+              }
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2
+              dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-gray-900
+            `}
           >
             {sport.name}
           </button>

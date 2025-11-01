@@ -134,20 +134,18 @@ export default function SportsPage() {
 
   //Navigering till TeamPage
   const handleSelectTeam = (team: any) => {
-    navigate(`/teams/${team.id}`, {
-      state: {
-        teamId: team.id,
-        teamName: team.name,
-        leagueId: team.leagueId,
-        leagueName: team.leagueName,
-        sportName: team.sportName,
-
-        gender: team.gender,
-        logoUrl: team.logoUrl,
-
-      },
-    });
-  };
+  navigate(`/teams/${team.id}`, { 
+    state: {
+      teamId: team.id,
+      teamName: team.name.replace(/\s*\([^)]*\)\s*/g, "").trim(),
+      leagueId: team.leagueId,
+      leagueName: team.leagueName,
+      sportName: team.sportName,
+      gender: team.gender,
+      logoUrl: team.logoUrl,
+    },
+  });
+};
 
   return (
     <>

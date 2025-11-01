@@ -1,4 +1,5 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import {useNavigate, useLocation} from "react-router-dom"
+
 
 export default function ContactMenu() {
   const navigate = useNavigate();
@@ -14,8 +15,11 @@ export default function ContactMenu() {
     }
   };
 
-  return (
-    <nav className="flex items-center justify-between mb-8">
+ return (
+    <nav className="
+        w-full flex justify-center sm:justify-start items-center
+        py-2 border-b border-gray-200 dark:border-gray-700 mb-8
+     " >
       <button
         onClick={handleBack}
         className="

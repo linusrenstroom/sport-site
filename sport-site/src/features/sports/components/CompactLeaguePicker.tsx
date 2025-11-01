@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { League } from "../types/leagues";
 import { useLeagueFilters } from "../filters/useLeagueFilters";
 import type { GenderFilter } from "../types/genderFilter";
-
+//denna klass behöver tailwindfixas igen
 type Props = {
   items: League[];
   loading?: boolean;

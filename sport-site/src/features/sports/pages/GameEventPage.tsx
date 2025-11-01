@@ -1,6 +1,6 @@
 // src/features/sports/pages/GameEventPage.tsx
 import { useState } from "react";
-import { useParams} from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import GameEventMenu from "../components/menus/GameEventMenu";
 import GameResultPicture from "../components/GameEventList";
@@ -8,7 +8,7 @@ import GameStatistics from "../components/GameStatistics";
 
 import { useGameEventById } from "../hooks/index";
 
-import type { GameEvent } from "../types/game-event"
+import type { GameEvent } from "../types/game-event";
 import type { singleDataHook } from "../types/single-data-hook";
 
 export default function GameEventPage() {
@@ -21,31 +21,64 @@ export default function GameEventPage() {
   }
 
   const selectedEventId = parseEventId(eventId);
-  const matchFacts: singleDataHook<GameEvent> = useGameEventById(selectedEventId)
-  console.log("Info från events", matchFacts);
-
+  const matchFacts: singleDataHook<GameEvent> = useGameEventById(selectedEventId);
+  console.log("📊 Info från events:", matchFacts);
 
   return (
-    <section className="mx-auto max-w-5xl p-4">
-      <GameEventMenu activeTab={activeTab}
-        onTabChange={setActiveTab} />
+    <section
+      className="
+        mx-auto max-w-6xl px-6 py-10
+        bg-white/70 dark:bg-[#0F172A]/70
+        backdrop-blur-xl border border-gray-200 dark:border-gray-800
+        shadow-lg rounded-3xl transition-all duration-300
+      "
+    >
+      {/* === Header / Tabs === */}
+      <div
+        className="
+          mb-8 pb-4 border-b border-gray-200 dark:border-gray-700
+          flex flex-col sm:flex-row sm:items-center sm:justify-between
+        "
+      >
+        <h1
+          className="
+            text-3xl sm:text-4xl font-extrabold tracking-tight
+            bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
+            bg-clip-text text-transparent
+            mb-4 sm:mb-0
+          "
+        >
+          Matchfakta
+        </h1>
 
-      {activeTab === "events" && (
-        <GameResultPicture
-          gameEvent={matchFacts.data}
-          loading={matchFacts.loading}
-          error={matchFacts.err}
-        />
-      )}
+        <GameEventMenu activeTab={activeTab} onTabChange={setActiveTab} />
+      </div>
 
-      {activeTab === "stats" && (
-        <GameStatistics
-          gameEvent={matchFacts.data}
-          loading={matchFacts.loading}
-          error={matchFacts.err}
-        />
-      )}
+      {/* === Main Content === */}
+      <div
+        className="
+          rounded-2xl p-6 sm:p-8
+          bg-gray-50/70 dark:bg-gray-900/60
+          border border-gray-200 dark:border-gray-800
+          shadow-inner transition-all duration-300
+        "
+      >
+        {activeTab === "events" && (
+          <GameResultPicture
+            gameEvent={matchFacts.data}
+            loading={matchFacts.loading}
+            error={matchFacts.err}
+          />
+        )}
+
+        {activeTab === "stats" && (
+          <GameStatistics
+            gameEvent={matchFacts.data}
+            loading={matchFacts.loading}
+            error={matchFacts.err}
+          />
+        )}
+      </div>
     </section>
-
   );
 }

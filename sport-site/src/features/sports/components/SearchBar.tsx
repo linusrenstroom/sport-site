@@ -23,11 +23,8 @@ export default function SearchBar({
 }: SearchBarProps) {
   const [query, setQuery] = useState("");
 
-  // 🧠 Debounce — vänta 300 ms innan vi skickar upp söksträngen
   useEffect(() => {
-    const handler = setTimeout(() => {
-      onSearch(query);
-    }, 300);
+    const handler = setTimeout(() => onSearch(query), 300);
     return () => clearTimeout(handler);
   }, [query, onSearch]);
 
@@ -38,16 +35,24 @@ export default function SearchBar({
 
   return (
     <div className="relative w-full max-w-md">
-      {/* === Sökfält === */}
-      <div className="flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 shadow-sm w-full">
+      {/* === Inputfält === */}
+      <div
+        className={`
+          flex items-center gap-2 rounded-full px-4 py-2.5 w-full
+          bg-white/90 dark:bg-[#0e1117]/80 backdrop-blur-md
+          border border-gray-300 dark:border-gray-700
+          shadow-[0_0_10px_rgba(0,0,0,0.05)] dark:shadow-[0_0_15px_rgba(0,0,0,0.6)]
+          focus-within:ring-2 focus-within:ring-indigo-400 focus-within:ring-offset-0
+          transition-all duration-300 ease-in-out
+        `}
+      >
         {/* 🔍 Ikon */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5 text-gray-500"
+          className="h-5 w-5 text-gray-500 dark:text-gray-400"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
-          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -63,14 +68,19 @@ export default function SearchBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-400"
+          className="
+            flex-1 bg-transparent outline-none 
+            text-gray-900 dark:text-gray-100 
+            placeholder-gray-400 dark:placeholder-gray-500 
+            text-sm sm:text-base
+          "
         />
 
         {/* ❌ Rensa */}
         {query && (
           <button
             onClick={handleClear}
-            className="text-gray-400 hover:text-gray-600 transition"
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
             aria-label="Rensa sökfält"
           >
             ✕
@@ -78,39 +88,49 @@ export default function SearchBar({
         )}
       </div>
 
-      {/* === Dropdown med resultat === */}
+      {/* === Dropdown === */}
       {results.length > 0 && query && (
         <div
-          className="absolute top-full left-0 mt-2 w-full bg-white rounded-xl shadow-lg max-h-60 overflow-y-auto z-50 border border-gray-100"
+          className="
+            absolute top-full left-0 mt-2 w-full z-50
+            bg-white dark:bg-[#11141c]/95
+            border border-gray-200 dark:border-gray-700
+            rounded-2xl overflow-hidden
+            shadow-[0_8px_20px_rgba(0,0,0,0.1)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.7)]
+            backdrop-blur-md
+            max-h-64 overflow-y-auto
+          "
           role="listbox"
         >
           {results.map((r) => (
             <button
               key={r.id}
               type="button"
-              className="flex items-center gap-3 text-left w-full px-4 py-2 hover:bg-gray-50 transition"
               onClick={() => onSelectResult?.(r)}
               role="option"
+              className="
+                flex items-center gap-3 w-full text-left px-4 py-2.5
+                border-b border-gray-100/70 dark:border-gray-800/70
+                transition-all duration-200
+                hover:bg-gradient-to-r hover:from-sky-500/10 hover:to-indigo-500/10
+                dark:hover:from-sky-500/20 dark:hover:to-indigo-500/20
+              "
             >
-              {/* 🧩 Logga */}
               {r.logoUrl && (
                 <img
                   src={r.logoUrl}
                   alt=""
-                  className="w-6 h-6 object-contain flex-shrink-0 rounded"
+                  className="w-7 h-7 rounded-md object-contain border border-gray-200 dark:border-gray-700"
                 />
               )}
 
-              {/* 🧠 Laginfo */}
               <div className="flex flex-col min-w-0">
-                <span className="font-medium text-gray-800 truncate">
+                <span className="font-semibold text-gray-900 dark:text-gray-100 truncate">
                   {r.name}
                 </span>
-
                 {(r.sportName || r.leagueName) && (
-                  <span className="text-xs text-gray-500 truncate">
-                    {r.sportName}{" "}
-                    {r.leagueName ? `• ${r.leagueName}` : ""}
+                  <span className="text-xs text-gray-600 dark:text-gray-400 truncate">
+                    {r.sportName} {r.leagueName ? `• ${r.leagueName}` : ""}
                   </span>
                 )}
               </div>
