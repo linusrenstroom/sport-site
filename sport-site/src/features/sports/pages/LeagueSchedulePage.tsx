@@ -15,10 +15,12 @@ import type { DataHook } from "../types/datahook";
 // filter
 import { isoToLocalDateKey, toLocalDateKey } from "../filters/toLocalDateFilter";
 import { getLeagueDateRange } from "../filters/useEventFilters"
+import { useNavigate } from "react-router-dom";
 
 type NavState = { leagueId?: string | number; leagueName?: string };
 
 export default function LeagueSchedulePage() {
+    const navigate = useNavigate();
     const { leagueId: leagueIdParam } = useParams<{ leagueId: string }>();
     const { state } = useLocation();
     const navState = (state as NavState) ?? {};
@@ -53,16 +55,38 @@ export default function LeagueSchedulePage() {
         [events.data]
     );
 
+
+
+
+
+
     return (
+
         <>
+            {/* 🔙 Tillbaka-knapp */}
+            <div className="flex justify-start mb-8">
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    className="
+            inline-flex items-center gap-1.5
+            rounded-full px-4 py-1.5 text-sm font-medium
+            bg-gradient-to-r from-indigo-500 to-sky-500 text-white
+            hover:opacity-90 active:scale-[0.97]
+            transition-all duration-300 shadow-md
+          "
+                >
+                    ← Tillbaka
+                </button>
+            </div>
             <ScheduleMenu />
 
             <MatchCalendar
                 date={selectedDate}
                 onDateChange={setSelectedDate}
                 matchDates={matchDates}
-                minDate={firstMatchDate ?? undefined}  
-                maxDate={lastMatchDate ?? undefined}   
+                minDate={firstMatchDate ?? undefined}
+                maxDate={lastMatchDate ?? undefined}
             />
 
             <ScheduleList
