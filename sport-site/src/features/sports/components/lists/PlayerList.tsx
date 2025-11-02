@@ -28,17 +28,17 @@ export default function PlayerList({ players, statLabel, loading, error }: Props
         transition-all duration-300
       "
     >
-      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm sm:text-base">
+      <table className="min-w-full text-sm sm:text-base table-fixed">
         <thead>
           <tr
             className="
               bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
-              text-white text-left uppercase text-xs sm:text-sm tracking-wide
+              text-white uppercase text-xs sm:text-sm tracking-wide
             "
           >
-            <th className="px-4 py-3 font-semibold">Spelare</th>
-            <th className="px-4 py-3 font-semibold">Matcher</th>
-            <th className="px-4 py-3 font-semibold">{statLabel}</th>
+            <th className="w-1/2 px-4 py-3 text-left font-semibold">Spelare</th>
+            <th className="w-1/4 px-4 py-3 text-center font-semibold">Matcher</th>
+            <th className="w-1/4 px-4 py-3 text-center font-semibold">{statLabel}</th>
           </tr>
         </thead>
 
@@ -51,7 +51,7 @@ export default function PlayerList({ players, statLabel, loading, error }: Props
                 transition-all duration-200 cursor-pointer
               "
             >
-              <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100 whitespace-nowrap">
+              <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100 truncate">
                 {p.name ?? "-"}
               </td>
               <td className="px-4 py-3 text-gray-700 dark:text-gray-300 text-center">

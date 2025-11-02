@@ -38,8 +38,8 @@ export default function TeamMenu({
 
   const statTabs = [
     { label: "Poäng", value: "point" },
-    { label: "Assist", value: "assist" },
     { label: "Mål", value: "scoring" },
+    { label: "Assist", value: "assist" },
     { label: "Gula kort", value: "booking" },
     { label: "Röda kort", value: "send-off" },
   ] as const;
