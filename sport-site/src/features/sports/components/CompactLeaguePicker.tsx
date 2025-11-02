@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { League } from "../types/leagues";
 import { useLeagueFilters } from "../filters/useLeagueFilters";
 import type { GenderFilter } from "../types/genderFilter";
-//denna klass behöver tailwindfixas igen
+
 type Props = {
   items: League[];
   loading?: boolean;
@@ -150,8 +150,7 @@ export default function CompactLeaguePicker({
     if ((selectedMainLeague ?? "") === "") return;
 
     const candidate =
-      filteredItems.find((l) => l.standings !== false)?.id ??
-      filteredItems[0].id;
+      filteredItems.find((l) => l.standings !== false)?.id ?? filteredItems[0].id;
 
     if (selectedLeagueIdIn != null && selectedLeagueIdIn === candidate) return;
     if (lastAutoPickRef.current === candidate) return;
@@ -203,55 +202,57 @@ export default function CompactLeaguePicker({
   const showToggleButton = filteredItems.length > maxVisible;
 
   return (
-    <section className="p-4 border border-gray-200 rounded-2xl bg-white shadow-sm dark:bg-gray-800 dark:border-gray-600">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-lg font-semibold">Ligor och säsonger</h3>
+    <section className="p-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg transition">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+          Ligor & säsonger
+        </h3>
 
+        {/* Könsfilter-knappar */}
         <div
-          className="gender-toggle inline-flex rounded-full border border-gray-300 overflow-hidden text-sm dark:border-gray-600"
+          className="inline-flex overflow-hidden rounded-full border border-gray-300 dark:border-gray-600 shadow-sm"
           role="group"
           aria-label="Könsfilter"
         >
           <button
             type="button"
-            aria-pressed={gender === "women"}
             onClick={() => onChangeGender("women")}
-            className={[
-              "px-4 py-1.5 font-medium transition-all duration-200",
-              gender === "women"
-                ? "bg-pink-600 text-white ring-2 ring-pink-300 dark:bg-pink-700"
-                : "bg-gray-100 text-gray-700 hover:bg-pink-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600",
-            ].join(" ")}
+            className={`px-5 py-1.5 font-semibold text-sm transition-all duration-200
+              ${
+                gender === "women"
+                  ? "bg-gradient-to-r from-pink-500 to-rose-500 text-white"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-pink-50 dark:hover:bg-gray-700"
+              }`}
           >
             Dam
           </button>
 
           <button
             type="button"
-            aria-pressed={gender === "men"}
             onClick={() => onChangeGender("men")}
-            className={[
-              "px-5 py-1.5 font-medium border-l border-gray-300 dark:border-gray-600 transition-all duration-200",
-              gender === "men"
-                ? "bg-blue-600 text-white ring-2 ring-blue-300 dark:bg-blue-700"
-                : "bg-gray-100 text-gray-700 hover:bg-blue-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600",
-            ].join(" ")}
+            className={`px-5 py-1.5 font-semibold text-sm border-l border-gray-300 dark:border-gray-600 transition-all duration-200
+              ${
+                gender === "men"
+                  ? "bg-gradient-to-r from-sky-500 to-indigo-500 text-white"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700"
+              }`}
           >
             Herr
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:flex-wrap">
+      {/* Selectfält */}
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap">
         <div className="flex-1 min-w-[220px]">
-          <label htmlFor="liga" className="block text-sm font-medium mb-1">
+          <label htmlFor="liga" className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
             Liga
           </label>
           <select
             id="liga"
             value={selectedMainLeague ?? ""}
             onChange={(e) => handleLeagueChange(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
+            className="w-full p-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
           >
             <option value="">Alla</option>
             {uniqueLeagues.map((name) => (
@@ -263,14 +264,14 @@ export default function CompactLeaguePicker({
         </div>
 
         <div className="flex-1 min-w-[220px]">
-          <label htmlFor="sasong" className="block text-sm font-medium mb-1">
+          <label htmlFor="sasong" className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
             Säsong
           </label>
           <select
             id="sasong"
             value={selectedSeason ?? ""}
             onChange={(e) => handleSeasonChange(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-500"
+            className="w-full p-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
             disabled={availableSeasons.length === 0}
           >
             <option value="">Alla</option>
@@ -282,9 +283,8 @@ export default function CompactLeaguePicker({
           </select>
         </div>
 
-
         {hasPlayoffLeagues && (
-          <div className="flex items-center gap-2 md:ml-auto md:mt-[2px]">
+          <div className="flex items-center gap-2 mt-1">
             <input
               id="slutspel"
               type="checkbox"
@@ -293,21 +293,20 @@ export default function CompactLeaguePicker({
                 onTogglePlayoffs(e.target.checked);
                 onSelect?.(null);
               }}
-              className="h-4 w-4"
+              className="h-4 w-4 accent-indigo-500"
             />
-            <label htmlFor="slutspel" className="text-sm whitespace-nowrap">
+            <label htmlFor="slutspel" className="text-sm text-gray-700 dark:text-gray-300">
               Visa slutspel/kval
             </label>
           </div>
         )}
       </div>
 
+      {/* Snabbval */}
       {filteredItems.length > 1 && (
-        <div className="mt-3">
-          <p className="text-sm text-gray-600 mb-2">
-            {showAll
-              ? "Alla tillgängliga serier:"
-              : "Flera serier matchar – välj en:"}
+        <div className="mt-5">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+            {showAll ? "Alla tillgängliga serier:" : "Flera serier matchar – välj en:"}
           </p>
 
           <QuickLeagueButtons
@@ -319,7 +318,7 @@ export default function CompactLeaguePicker({
           {showToggleButton && (
             <button
               type="button"
-              className="mt-3 text-sm text-indigo-600 hover:text-indigo-800"
+              className="mt-3 text-sm font-medium text-indigo-500 hover:text-indigo-400 transition"
               onClick={() => setShowAll((v) => !v)}
             >
               {showAll ? "Visa färre" : `Visa alla (${filteredItems.length})`}
@@ -345,15 +344,15 @@ function QuickLeagueButtons({
       {list.map((l) => {
         const active = l.id === selectedLeagueIdIn;
         const cls = active
-          ? "bg-indigo-600 text-white border-indigo-600"
-          : "bg-white hover:bg-gray-50 border-gray-300 dark:bg-gray-700 dark:border-gray-500";
+          ? "bg-gradient-to-r from-indigo-500 to-sky-500 text-white shadow-md"
+          : "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700";
 
         return (
           <button
             key={l.id}
             type="button"
             onClick={() => onPick(l.id)}
-            className={`px-3 py-1.5 rounded-lg border text-sm ${cls}`}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${cls}`}
             title={l.season ? `${l.name} (${l.season})` : l.name}
           >
             {l.name}
