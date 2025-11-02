@@ -1,4 +1,3 @@
-import { useNavigate, useLocation } from "react-router-dom";
 
 type Props = {
   activeTab: "events" | "stats";
@@ -6,19 +5,8 @@ type Props = {
 };
 
 export default function GameEventMenu({ activeTab, onTabChange }: Props) {
-  const navigate = useNavigate();
-  const location = useLocation();
 
-  const state = location.state as { leagueId?: number | string; leagueName?: string } | null;
-  const leagueId = state?.leagueId;
 
-  const handleBack = () => {
-    if (leagueId) {
-      navigate(`/leagues/${leagueId}/schedule`, { state });
-    } else {
-      navigate(-1);
-    }
-  };
 
   return (
     <nav
@@ -29,19 +17,6 @@ export default function GameEventMenu({ activeTab, onTabChange }: Props) {
         transition-all duration-300
       "
     >
-      {/* 🔙 Tillbaka-knapp */}
-      <button
-        onClick={handleBack}
-        className="
-          inline-flex items-center gap-2 px-4 py-2 rounded-full
-          bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
-          text-white font-medium shadow-md hover:shadow-lg
-          transition-all duration-300 active:scale-[0.97]
-          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-400
-        "
-      >
-        ← Tillbaka
-      </button>
 
       {/* 🔹 Tabbar */}
       <div className="flex gap-3">
@@ -56,10 +31,9 @@ export default function GameEventMenu({ activeTab, onTabChange }: Props) {
               onClick={() => onTabChange(tab.value as "events" | "stats")}
               className={`
                 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300
-                ${
-                  active
-                    ? "bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 text-white shadow-md"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                ${active
+                  ? "bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 text-white shadow-md"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                 }
               `}
             >

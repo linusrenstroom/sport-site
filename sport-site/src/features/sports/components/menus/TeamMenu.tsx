@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+
 
 type SubTab =
   | "point"
@@ -34,7 +34,7 @@ export default function TeamMenu({
   onSubTabChange,
   teamInfo,
 }: Props) {
-  const navigate = useNavigate();
+  
 
   const statTabs = [
     { label: "Poäng", value: "point" },
@@ -61,22 +61,7 @@ export default function TeamMenu({
         transition-all duration-300
       "
     >
-      {/* 🔙 Tillbaka-knapp */}
-      <div className="mb-5">
-        <button
-          type="button"
-          onClick={() => navigate(`/`)}
-          className="
-            inline-flex items-center gap-1.5
-            rounded-full px-4 py-1.5 text-sm font-medium
-            bg-gradient-to-r from-indigo-500 to-sky-500 text-white
-            hover:opacity-90 active:scale-[0.97]
-            transition-all duration-300 shadow-md
-          "
-        >
-          ← Tillbaka
-        </button>
-      </div>
+    
 
       {/* 🧠 Laginfo */}
       <div className="flex items-center gap-4 mb-6">

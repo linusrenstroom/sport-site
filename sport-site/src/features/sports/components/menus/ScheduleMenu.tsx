@@ -1,19 +1,7 @@
-import { useNavigate, useLocation } from "react-router-dom";
 
 export default function ScheduleMenu() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const state = location.state as { sportId?: string | number; leagueId?: string | number } | null;
-  const leagueId = state?.leagueId;
-  const sportId = state?.sportId;
+  
 
-  const handleBack = () => {
-    if (leagueId) {
-      navigate(`/sports`, { state: { sportId, leagueId } });
-    } else {
-      navigate(-1);
-    }
-  };
 
   return (
     <header
@@ -22,20 +10,7 @@ export default function ScheduleMenu() {
         pb-4 mb-6 flex items-center justify-between
       "
     >
-      {/* 🔙 Tillbaka-knapp — alltid uppe till vänster */}
-      <button
-        onClick={handleBack}
-        className="
-          inline-flex items-center gap-2 px-5 py-2 rounded-full
-          bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
-          text-white font-medium shadow-md hover:shadow-lg
-          transition-all duration-300 active:scale-[0.97]
-          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-400
-        "
-      >
-        ← Tillbaka
-      </button>
-
+    
       {/* 🏟️ Titel — centreras automatiskt */}
       <h1
         className="

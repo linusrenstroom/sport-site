@@ -14,8 +14,10 @@ import {
 } from "../filters/useEventFilters";
 import type { LocState } from "../types/LocState";
 import { useTeamPointsOverRounds } from "../hooks/useTeamsHooks";
+import { useNavigate } from "react-router-dom";
 
 export default function TeamPage() {
+  const navigate = useNavigate();
   const { teamId: paramTeamId } = useParams();
   const loc = useLocation() as { state?: LocState };
 
@@ -74,8 +76,27 @@ export default function TeamPage() {
     ? groupLineupByFormation(lineup, formation)
     : null;
 
+
+
   return (
     <div className="p-6">
+
+      {/* 🔙 Tillbaka-knapp */}
+      <div className="flex justify-start mb-8">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="
+            inline-flex items-center gap-1.5
+            rounded-full px-4 py-1.5 text-sm font-medium
+            bg-gradient-to-r from-indigo-500 to-sky-500 text-white
+            hover:opacity-90 active:scale-[0.97]
+            transition-all duration-300 shadow-md
+          "
+        >
+          ← Tillbaka
+        </button>
+      </div>
 
       <TeamMenu
         mainTab={mainTab}

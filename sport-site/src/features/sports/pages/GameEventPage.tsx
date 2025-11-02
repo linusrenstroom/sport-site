@@ -10,8 +10,11 @@ import { useGameEventById } from "../hooks/index";
 
 import type { GameEvent } from "../types/game-event";
 import type { singleDataHook } from "../types/single-data-hook";
+import { useNavigate } from "react-router-dom";
 
 export default function GameEventPage() {
+  const navigate = useNavigate();
+
   const { eventId } = useParams();
   const [activeTab, setActiveTab] = useState<"events" | "stats">("events");
 
@@ -25,7 +28,9 @@ export default function GameEventPage() {
   console.log("📊 Info från events:", matchFacts);
 
   return (
+
     <section
+
       className="
         mx-auto max-w-6xl px-6 py-10
         bg-white/70 dark:bg-[#0F172A]/70
@@ -33,6 +38,22 @@ export default function GameEventPage() {
         shadow-lg rounded-3xl transition-all duration-300
       "
     >
+      {/* 🔙 Tillbaka-knapp */}
+      <div className="flex justify-start mb-8">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="
+            inline-flex items-center gap-1.5
+            rounded-full px-4 py-1.5 text-sm font-medium
+            bg-gradient-to-r from-indigo-500 to-sky-500 text-white
+            hover:opacity-90 active:scale-[0.97]
+            transition-all duration-300 shadow-md
+          "
+        >
+          ← Tillbaka
+        </button>
+      </div>
       {/* === Header / Tabs === */}
       <div
         className="
