@@ -217,6 +217,7 @@ export default function SportsPage() {
             gender={gender}
             onChangeGender={(g) => {
               setGender(g);
+              setSelectedLeagueId(null);
             }}
           />
 
