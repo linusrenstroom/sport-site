@@ -190,7 +190,15 @@ export default function CompactLeaguePicker({
 
   if (loading) return <p>Laddar ligor…</p>;
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
-  if (!items.length) return null;
+  if (!items.length) {
+    return (
+      <section className="p-4 border border-gray-200 rounded-2xl bg-white shadow-sm dark:bg-gray-800 dark:border-gray-600">
+        <h3 className="text-lg font-semibold mb-2">Ligor och säsonger</h3>
+        <p className="text-sm text-gray-500">Välj först en sport för att se ligor.</p>
+      </section>
+    );
+  }
+
 
   const showToggleButton = filteredItems.length > maxVisible;
 
