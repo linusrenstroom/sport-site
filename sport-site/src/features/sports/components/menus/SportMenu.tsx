@@ -1,9 +1,6 @@
-import React from "react";
+import type { Sport } from "../../types/sports";
 
-type Sport = {
-  id: string | number;
-  name: string;
-};
+
 
 type SportMenuProps = {
   items?: Sport[];
