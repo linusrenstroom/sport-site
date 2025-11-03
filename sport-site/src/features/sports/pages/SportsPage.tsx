@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-  useFilteredTeams,
   useLeagues,
   useSports,
   useTeams,
@@ -21,7 +20,7 @@ import type { DataHook } from "../types/datahook";
 import type { GenderFilter } from "../types/genderFilter";
 
 import { getLatestFinished, groupPlayoffEvents } from "../filters/useEventFilters";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 const PAGE_STATE_KEY = "sports/SportsPageState";
 
@@ -30,7 +29,6 @@ type PersistedState = {
   selectedLeagueId: string | number | null;
   gender: GenderFilter;
   showPlayoffs: boolean;
-  searchQuery: string;
 };
 
 export default function SportsPage() {
@@ -45,7 +43,6 @@ export default function SportsPage() {
         selectedLeagueId: loc.state?.leagueId ?? null,
         gender: "all",
         showPlayoffs: false,
-        searchQuery: "",
       };
     }
 
@@ -58,7 +55,6 @@ export default function SportsPage() {
           selectedLeagueId: loc.state?.leagueId ?? parsed.selectedLeagueId ?? null,
           gender: parsed.gender ?? "all",
           showPlayoffs: parsed.showPlayoffs ?? false,
-          searchQuery: parsed.searchQuery ?? "",
         };
       }
     } catch {}
@@ -68,11 +64,8 @@ export default function SportsPage() {
       selectedLeagueId: loc.state?.leagueId ?? null,
       gender: "all",
       showPlayoffs: false,
-      searchQuery: "",
     };
   }, []);
-
-  const navigate = useNavigate();
 
   const [selectedSportId, setSelectedSportId] = useState<string | number | null>(
     initial.selectedSportId
@@ -82,13 +75,11 @@ export default function SportsPage() {
   );
   const [showPlayoffs, setShowPlayoffs] = useState(initial.showPlayoffs);
   const [gender, setGender] = useState<GenderFilter>(initial.gender);
-  const [searchQuery, setSearchQuery] = useState(initial.searchQuery);
 
   const sports: DataHook<Sport> = useSports();
   const leagues: DataHook<League> = useLeagues(selectedSportId);
   const teams: DataHook<Team> = useTeams(selectedLeagueId);
   const events: DataHook<EventItem> = useEvents(selectedLeagueId);
-  const { filteredTeams } = useFilteredTeams(searchQuery);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -97,90 +88,87 @@ export default function SportsPage() {
       selectedLeagueId,
       gender,
       showPlayoffs,
-      searchQuery,
     };
     try {
       sessionStorage.setItem(PAGE_STATE_KEY, JSON.stringify(toSave));
     } catch {}
-  }, [selectedSportId, selectedLeagueId, gender, showPlayoffs, searchQuery]);
+  }, [selectedSportId, selectedLeagueId, gender, showPlayoffs]);
 
   const past3 = useMemo(
     () => (selectedLeagueId ? getLatestFinished(events.data ?? [], 3) : []),
     [events.data, selectedLeagueId]
   );
+
   const groupedEvents = useMemo(
     () => (selectedLeagueId ? groupPlayoffEvents(events.data ?? []) : []),
     [events.data, selectedLeagueId]
   );
 
   return (
-    <>
-      {/* Header är global nu — SearchBar finns där */}
-      <main className="pt-24 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start">
-        <div className="flex flex-col gap-4">
-          <SportMenu
-            items={sports.data ?? []}
-            loading={sports.loading}
-            error={sports.err}
-            selectedSportIdIn={selectedSportId ?? ""}
-            onChangeOut={(id) => {
-              setSelectedSportId(id);
-              setSelectedLeagueId(null);
-              setShowPlayoffs(false);
-            }}
-          />
+    <main className="pt-24 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start">
+      <div className="flex flex-col gap-4">
+        <SportMenu
+          items={sports.data ?? []}
+          loading={sports.loading}
+          error={sports.err}
+          selectedSportIdIn={selectedSportId ?? ""}
+          onChangeOut={(id) => {
+            setSelectedSportId(id);
+            setSelectedLeagueId(null);
+            setShowPlayoffs(false);
+          }}
+        />
 
-          <CompactLeaguePicker
-            items={leagues.data ?? []}
-            loading={leagues.loading}
-            error={leagues.err}
-            selectedLeagueIdIn={selectedLeagueId ?? null}
-            onSelect={(id) => setSelectedLeagueId(id)}
-            showPlayoffs={showPlayoffs}
-            onTogglePlayoffs={(val) => {
-              setShowPlayoffs(val);
-              const validLeagueIds = (leagues.data ?? []).map((l) => l.id);
-              setSelectedLeagueId((prev) =>
-                prev && validLeagueIds.includes(prev) ? prev : null
-              );
-            }}
-            gender={gender}
-            onChangeGender={(g) => {
-              setGender(g);
-              setSelectedLeagueId(null);
-            }}
-          />
+        <CompactLeaguePicker
+          items={leagues.data ?? []}
+          loading={leagues.loading}
+          error={leagues.err}
+          selectedLeagueIdIn={selectedLeagueId ?? null}
+          onSelect={(id) => setSelectedLeagueId(id)}
+          showPlayoffs={showPlayoffs}
+          onTogglePlayoffs={(val) => {
+            setShowPlayoffs(val);
+            const validLeagueIds = (leagues.data ?? []).map((l) => l.id);
+            setSelectedLeagueId((prev) =>
+              prev && validLeagueIds.includes(prev) ? prev : null
+            );
+          }}
+          gender={gender}
+          onChangeGender={(g) => {
+            setGender(g);
+            setSelectedLeagueId(null);
+          }}
+        />
 
-          <EventList
-            items={selectedLeagueId ? past3 : []}
+        <EventList
+          items={selectedLeagueId ? past3 : []}
+          loading={events.loading}
+          error={events.err}
+          disabled={!selectedLeagueId}
+          leagueId={selectedLeagueId ?? undefined}
+        />
+      </div>
+
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+        {showPlayoffs ? (
+          <PlayoffList
+            groupedItems={selectedLeagueId ? groupedEvents : []}
             loading={events.loading}
             error={events.err}
+            leagueId={selectedLeagueId ?? undefined}
+            disabled={events.loading}
+          />
+        ) : (
+          <TeamList
+            items={selectedLeagueId ? teams.data ?? [] : []}
+            loading={teams.loading}
+            error={teams.err}
             disabled={!selectedLeagueId}
             leagueId={selectedLeagueId ?? undefined}
+            sportId={selectedSportId ?? undefined}
           />
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
-          {showPlayoffs ? (
-            <PlayoffList
-              groupedItems={selectedLeagueId ? groupedEvents : []}
-              loading={events.loading}
-              error={events.err}
-              leagueId={selectedLeagueId ?? undefined}
-              disabled={events.loading}
-            />
-          ) : (
-            <TeamList
-              items={selectedLeagueId ? teams.data ?? [] : []}
-              loading={teams.loading}
-              error={teams.err}
-              disabled={!selectedLeagueId}
-              leagueId={selectedLeagueId ?? undefined}
-              sportId={selectedSportId ?? undefined}
-            />
-          )}
-        </div>
-      </main>
-    </>
+        )}
+      </div>
+    </main>
   );
 }
