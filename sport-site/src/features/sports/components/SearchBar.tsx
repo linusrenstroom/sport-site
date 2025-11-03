@@ -1,37 +1,29 @@
 import { useState, useEffect } from "react";
+import { useFilteredTeams } from "../hooks";
+import { useNavigate } from "react-router-dom";
 
-type SearchResult = {
-  id: string | number;
-  name: string;
-  sportName?: string;
-  leagueName?: string;
-  logoUrl?: string | null;
-};
-
-type SearchBarProps = {
-  placeholder?: string;
-  onSearch: (query: string) => void;
-  results?: SearchResult[];
-  onSelectResult?: (team: SearchResult) => void;
-};
-
-export default function SearchBar({
-  placeholder = "Sök lag...",
-  onSearch,
-  results = [],
-  onSelectResult,
-}: SearchBarProps) {
+export default function SearchBar() {
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+  const { filteredTeams } = useFilteredTeams(query);
 
-  useEffect(() => {
-    const handler = setTimeout(() => onSearch(query), 300);
-    return () => clearTimeout(handler);
-  }, [query, onSearch]);
-
-  const handleClear = () => {
+  // Navigera till lag-sida vid val
+  const handleSelectTeam = (team: any) => {
+    navigate(`/teams/${team.id}`, {
+      state: {
+        teamId: team.id,
+        teamName: team.name.replace(/\s*\([^)]*\)\s*/g, "").trim(),
+        leagueId: team.leagueId,
+        leagueName: team.leagueName,
+        sportName: team.sportName,
+        gender: team.gender,
+        logoUrl: team.logoUrl,
+      },
+    });
     setQuery("");
-    onSearch("");
   };
+
+  const handleClear = () => setQuery("");
 
   return (
     <div className="relative w-full max-w-md">
@@ -67,7 +59,7 @@ export default function SearchBar({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
+          placeholder="Sök lag..."
           className="
             flex-1 bg-transparent outline-none 
             text-gray-900 dark:text-gray-100 
@@ -89,7 +81,7 @@ export default function SearchBar({
       </div>
 
       {/* === Dropdown === */}
-      {results.length > 0 && query && (
+      {filteredTeams?.length > 0 && query && (
         <div
           className="
             absolute top-full left-0 mt-2 w-full z-50
@@ -102,11 +94,11 @@ export default function SearchBar({
           "
           role="listbox"
         >
-          {results.map((r) => (
+          {filteredTeams.map((t: any) => (
             <button
-              key={r.id}
+              key={t.id}
               type="button"
-              onClick={() => onSelectResult?.(r)}
+              onClick={() => handleSelectTeam(t)}
               role="option"
               className="
                 flex items-center gap-3 w-full text-left px-4 py-2.5
@@ -116,9 +108,9 @@ export default function SearchBar({
                 dark:hover:from-sky-500/20 dark:hover:to-indigo-500/20
               "
             >
-              {r.logoUrl && (
+              {t.logoUrl && (
                 <img
-                  src={r.logoUrl}
+                  src={t.logoUrl}
                   alt=""
                   className="w-7 h-7 rounded-md object-contain border border-gray-200 dark:border-gray-700"
                 />
@@ -126,11 +118,11 @@ export default function SearchBar({
 
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-gray-900 dark:text-gray-100 truncate">
-                  {r.name}
+                  {t.name}
                 </span>
-                {(r.sportName || r.leagueName) && (
+                {(t.sportName || t.leagueName) && (
                   <span className="text-xs text-gray-600 dark:text-gray-400 truncate">
-                    {r.sportName} {r.leagueName ? `• ${r.leagueName}` : ""}
+                    {t.sportName} {t.leagueName ? `• ${t.leagueName}` : ""}
                   </span>
                 )}
               </div>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTheme } from "../../../context/ThemeContext";
 import logo from "../../../assets/LogoSportSite.png";
+import SearchBar from "./SearchBar";
 
 export const Header = () => {
   const { theme, toggleTheme } = useTheme();
@@ -15,17 +16,15 @@ export const Header = () => {
         transition-all duration-300
       "
     >
-      {/* Inre wrapper */}
-      <div className="max-w-[1600px] mx-auto flex items-center justify-between px-6 sm:px-10 py-3">
+      <div className="max-w-[1600px] mx-auto flex items-center justify-between px-4 sm:px-8 py-3 gap-4">
         {/* 🔷 Logga */}
-        <Link to="/" className="flex items-center space-x-3 group">
+        <Link to="/" className="flex items-center space-x-3 group shrink-0">
           <div className="relative">
             <img
               src={logo}
               alt="GigaSport logo"
               className="h-10 w-auto transition-transform duration-300 group-hover:scale-110 drop-shadow-md"
             />
-            {/* Subtle gradient underline */}
             <div className="absolute -bottom-1 left-0 w-full h-[2px] bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"></div>
           </div>
 
@@ -42,8 +41,13 @@ export const Header = () => {
           </span>
         </Link>
 
+        {/* 🔍 Sökfält */}
+        <div className="flex-1 max-w-lg mx-4 hidden sm:block">
+          <SearchBar />
+        </div>
+
         {/* 🌗 Theme-toggle */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <span className="text-sm font-medium select-none text-gray-700 dark:text-gray-300">
             {theme === "light" ? "☀️ Light" : "🌙 Dark"}
           </span>
