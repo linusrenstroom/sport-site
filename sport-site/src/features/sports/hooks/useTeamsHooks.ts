@@ -3,7 +3,6 @@ import { SportsApi } from "../api";
 import type { League } from "../types/leagues";
 import type { Team } from "../types/teams";
 
-// ======== Typer ========
 export type TeamWithMeta = Team & {
   leagueName?: string | null;
   sportName?: string | null;
@@ -13,31 +12,12 @@ export type TeamWithMeta = Team & {
   leagueId?: string | number | null;
 };
 
-// ======== Hjälpfunktioner ========
-function pickList<T>(res: unknown, field: string): T[] {
-  if (Array.isArray(res)) return res;
-  if (res && typeof res === "object" && Array.isArray((res as any)[field])) {
-    return (res as any)[field];
-  }
-  return [];
-}
-
 function seasonWeight(s?: string) {
   if (!s) return -Infinity;
   const nums = s.match(/\d{4}/g)?.map(Number) ?? [];
   return nums.length ? Math.max(...nums) : -Infinity;
 }
 
-const inferGender = (name?: string | null): Team["gender"] => {
-  const lc = (name ?? "").toLowerCase();
-  if (/dam|women/.test(lc)) return "women";
-  if (/herr|men|shl|allsvenskan/.test(lc)) return "men";
-  return null;
-};
-
-// ======================================================
-// 🟢 useAllTeams — hämtar alla sporter, ligor och lag
-// ======================================================
 export function useAllTeams(enabled = true) {
   const [data, setData] = useState<TeamWithMeta[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -59,7 +39,6 @@ export function useAllTeams(enabled = true) {
 
         const allLeagues: (League & { sportName?: string })[] = [];
 
-        // === Hämta alla ligor per sport ===
         for (const sport of sports) {
           try {
             const leaguesRes = await SportsApi.leaguesBySport(sport.id);
@@ -77,7 +56,6 @@ export function useAllTeams(enabled = true) {
 
         const allTeams: TeamWithMeta[] = [];
 
-        // === Hämta alla lag per liga ===
         for (const league of allLeagues) {
           try {
             const teamsRes = await SportsApi.teamsByLeague(league.id);
@@ -95,7 +73,6 @@ export function useAllTeams(enabled = true) {
               undefined;
 
             (teams as Team[]).forEach((t: Team) => {
-              // --- Könsdetektering (heuristik) ---
               const teamClassArr = Array.isArray((t as any).teamClass)
                 ? (t as any).teamClass
                 : (t as any).teamClass
@@ -171,9 +148,6 @@ export function useAllTeams(enabled = true) {
   return { data, loading, err };
 }
 
-// ======================================================
-// 🟡 useTeams — hämtar lag för en specifik liga (med metadata)
-// ======================================================
 export function useTeams(leagueId: string | number | null) {
   const [data, setData] = useState<Team[]>([]);
   const [loading, setLoading] = useState(false);
@@ -196,8 +170,6 @@ export function useTeams(leagueId: string | number | null) {
       try {
         const res = await SportsApi.teamsByLeague(leagueId);
         const standings = res?.groups?.[0]?.standings ?? [];
-
-        // ——— meta från svaret (plocka från flera möjliga fält)
         const leagueName: string | null =
           res?.league?.name ??
           res?.groups?.[0]?.name ??
@@ -210,10 +182,7 @@ export function useTeams(leagueId: string | number | null) {
           (res as any)?.sportName ??
           null;
 
-        // Hjälpare: arrifiera ev. sträng -> [sträng]
         const arr = (v: any) => (Array.isArray(v) ? v : v ? [v] : []);
-
-        // Heuristik: kön från teamClass/leagueClass och fallback från liganamn
         const genderFromLeagueName = (name?: string | null): Team["gender"] => {
           const lc = (name ?? "").toLowerCase();
           if (/dam|women/.test(lc)) return "women";
@@ -232,7 +201,6 @@ export function useTeams(leagueId: string | number | null) {
           }
         };
 
-        // Ev. league-level klass
         const leagueClass =
           arr(res?.league?.teamClass)[0] ??
           arr(res?.groups?.[0]?.teamClass)[0] ??
@@ -242,8 +210,6 @@ export function useTeams(leagueId: string | number | null) {
           const parsed: Team[] = standings.map((item: any) => {
             const stat = (name: string) =>
               item.stats?.find((s: any) => s.name === name)?.value ?? "-";
-
-            // team-level klass prioriteras över league-level
             const teamClass = arr(item?.team?.teamClass)[0] ?? null;
             const rawClass = teamClass ?? leagueClass ?? null;
 
@@ -261,8 +227,6 @@ export function useTeams(leagueId: string | number | null) {
               won: stat("w"),
               draw: stat("d"),
               loss: stat("l"),
-
-              // 🔻 komplett metadata
               leagueId,
               leagueName,
               sportName,
@@ -274,8 +238,6 @@ export function useTeams(leagueId: string | number | null) {
           if (active) setData(parsed);
           return;
         }
-
-        // ——— Fallback via events om standings saknas
         const fallback = await SportsApi.leagueEvents(leagueId);
 
         const fbLeagueName: string | null =
@@ -284,7 +246,7 @@ export function useTeams(leagueId: string | number | null) {
         const fbSportName: string | null =
           fallback?.sport?.name ??
           (fallback as any)?.sportName ??
-          sportName ?? // ta ev. tidigare
+          sportName ??
           null;
 
         const fbGender =
@@ -325,10 +287,6 @@ export function useTeams(leagueId: string | number | null) {
   return { data, loading, err };
 }
 
-
-// ======================================================
-// 🔍 useFilteredTeams — filtrerar alla lag baserat på söktext
-// ======================================================
 export function useFilteredTeams(searchQuery: string) {
   const shouldFetch = searchQuery.trim().length > 0;
   const { data: allTeams, loading, err } = useAllTeams(shouldFetch)
@@ -341,7 +299,6 @@ export function useFilteredTeams(searchQuery: string) {
       (team?.name ?? "").toLowerCase().includes(query)
     );
 
-    // Deduplicera — behåll senaste säsongen
     const dedupMap = new Map<string, TeamWithMeta>();
 
     for (const t of filteredRaw) {
@@ -361,11 +318,6 @@ export function useFilteredTeams(searchQuery: string) {
 
   return { filteredTeams, loading, err };
 }
-
-
-
-
-
 
 type RoundPoint = { round: number; points: number };
 
@@ -437,7 +389,7 @@ export function useTeamPointsOverRounds(
             throw err;
           });
 
-          if (!res) continue; // hoppa över om ingen data för ronden
+          if (!res) continue;
 
           const standings = res?.groups?.[0]?.standings ?? [];
           const teamRound = standings.find(

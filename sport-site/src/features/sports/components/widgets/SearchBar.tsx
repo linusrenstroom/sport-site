@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useFilteredTeams } from "../hooks";
+import { useState } from "react";
+import { useFilteredTeams } from "../../hooks";
 import { useNavigate } from "react-router-dom";
 
 export default function SearchBar() {
@@ -7,7 +7,6 @@ export default function SearchBar() {
   const navigate = useNavigate();
   const { filteredTeams } = useFilteredTeams(query);
 
-  // Navigera till lag-sida vid val
   const handleSelectTeam = (team: any) => {
     navigate(`/teams/${team.id}`, {
       state: {
@@ -27,7 +26,7 @@ export default function SearchBar() {
 
   return (
     <div className="relative w-full max-w-md">
-      {/* === Inputfält === */}
+
       <div
         className={`
           flex items-center gap-2 rounded-full px-4 py-2.5 w-full
@@ -38,7 +37,6 @@ export default function SearchBar() {
           transition-all duration-300 ease-in-out
         `}
       >
-        {/* 🔍 Ikon */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-5 w-5 text-gray-500 dark:text-gray-400"
@@ -54,7 +52,6 @@ export default function SearchBar() {
           />
         </svg>
 
-        {/* ✏️ Input */}
         <input
           type="text"
           value={query}
@@ -68,7 +65,6 @@ export default function SearchBar() {
           "
         />
 
-        {/* ❌ Rensa */}
         {query && (
           <button
             onClick={handleClear}
@@ -80,7 +76,6 @@ export default function SearchBar() {
         )}
       </div>
 
-      {/* === Dropdown === */}
       {filteredTeams?.length > 0 && query && (
         <div
           className="

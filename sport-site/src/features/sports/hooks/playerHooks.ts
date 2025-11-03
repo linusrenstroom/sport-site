@@ -75,7 +75,6 @@ export function usePlayers(
 
         setData(teamPlayers);
       } catch (e: any) {
-        // 🟡 Ny del: hantera specifikt API-fel om kortdata saknas
         if (
           typeof e.message === "string" &&
           e.message.includes("No access to data for cards")

@@ -18,7 +18,6 @@ export default function GameEventMenu({ activeTab, onTabChange }: Props) {
       "
     >
 
-      {/* 🔹 Tabbar */}
       <div className="flex gap-3">
         {[
           { value: "events", label: "Händelser" },

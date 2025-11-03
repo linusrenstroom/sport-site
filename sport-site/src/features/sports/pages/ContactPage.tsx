@@ -43,7 +43,6 @@ export default function ContactPage() {
         text-gray-900 dark:text-gray-100
       "
     >
-      {/* === Top Back Button === */}
       <div className="flex justify-start mb-8">
         <button
           onClick={() => navigate("/")}
@@ -60,7 +59,6 @@ export default function ContactPage() {
         </button>
       </div>
 
-      {/* === Hero Section === */}
       <section
         className="
           text-center mb-10 p-6 sm:p-10
@@ -79,7 +77,6 @@ export default function ContactPage() {
         </p>
       </section>
 
-      {/* === Contact Menu Section === */}
       <div className="mb-10">
         <ContactMenu />
       </div>

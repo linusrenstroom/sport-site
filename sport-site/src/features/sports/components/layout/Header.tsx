@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { useTheme } from "../../../context/ThemeContext";
-import logo from "../../../assets/LogoSportSite.png";
-import SearchBar from "./SearchBar";
+import { useTheme } from "../../../../context/ThemeContext";
+import logo from "../../../../assets/LogoSportSite.png";
+import SearchBar from "../widgets/SearchBar";
 
 export const Header = () => {
   const { theme, toggleTheme } = useTheme();
@@ -17,7 +17,6 @@ export const Header = () => {
       "
     >
       <div className="max-w-[1600px] mx-auto flex items-center justify-between px-4 sm:px-8 py-3 gap-4">
-        {/* 🔷 Logga */}
         <Link to="/" className="flex items-center space-x-3 group shrink-0">
           <div className="relative">
             <img
@@ -40,13 +39,9 @@ export const Header = () => {
             GigaSport
           </span>
         </Link>
-
-        {/* 🔍 Sökfält */}
         <div className="flex-1 max-w-lg mx-4 hidden sm:block">
           <SearchBar />
         </div>
-
-        {/* 🌗 Theme-toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="text-sm font-medium select-none text-gray-700 dark:text-gray-300">
             {theme === "light" ? "☀️ Light" : "🌙 Dark"}

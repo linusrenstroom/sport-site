@@ -1,10 +1,9 @@
-// src/features/sports/pages/GameEventPage.tsx
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import GameEventMenu from "../components/menus/GameEventMenu";
-import GameResultPicture from "../components/GameEventList";
-import GameStatistics from "../components/GameStatistics";
+import GameResultPicture from "../components/lists/GameEventList";
+import GameStatistics from "../components/lists/GameStatisticsList";
 
 import { useGameEventById } from "../hooks/index";
 
@@ -38,7 +37,6 @@ export default function GameEventPage() {
         shadow-lg rounded-3xl transition-all duration-300
       "
     >
-      {/* 🔙 Tillbaka-knapp */}
       <div className="flex justify-start mb-8">
         <button
           type="button"
@@ -54,7 +52,6 @@ export default function GameEventPage() {
           ← Tillbaka
         </button>
       </div>
-      {/* === Header / Tabs === */}
       <div
         className="
           mb-8 pb-4 border-b border-gray-200 dark:border-gray-700
@@ -75,7 +72,6 @@ export default function GameEventPage() {
         <GameEventMenu activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
 
-      {/* === Main Content === */}
       <div
         className="
           rounded-2xl p-6 sm:p-8

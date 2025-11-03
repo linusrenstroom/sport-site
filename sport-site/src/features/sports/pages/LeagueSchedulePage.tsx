@@ -2,17 +2,13 @@ import { useState, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { useEvents } from "../hooks/index";
 
-
-// komponenter
 import ScheduleMenu from "../components/menus/ScheduleMenu";
 import ScheduleList from "../components/lists/ScheduleList";
-import MatchCalendar from "../components/MatchCalendar";
+import MatchCalendar from "../components/widgets/MatchCalendar";
 
-// typer
 import type { EventItem } from "../types/event-item";
 import type { DataHook } from "../types/datahook";
 
-// filter
 import { isoToLocalDateKey, toLocalDateKey } from "../filters/toLocalDateFilter";
 import { getLeagueDateRange } from "../filters/useEventFilters"
 import { useNavigate } from "react-router-dom";
@@ -27,14 +23,12 @@ export default function LeagueSchedulePage() {
 
     const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
 
-    //Gör om liga id från url
     function parseLeagueId(value?: string | number | null) {
         if (value == null) return null;
         return isNaN(Number(value)) ? String(value) : Number(value);
     }
     const selectedLeagueId = parseLeagueId(leagueIdParam ?? navState.leagueId);
 
-    //Hämta matcher via hook
     const events: DataHook<EventItem> = useEvents(selectedLeagueId);
 
     const matchDates = useMemo(() => {
@@ -63,7 +57,7 @@ export default function LeagueSchedulePage() {
     return (
 
         <>
-            {/* 🔙 Tillbaka-knapp */}
+
             <div className="flex justify-start mb-8">
                 <button
                     type="button"

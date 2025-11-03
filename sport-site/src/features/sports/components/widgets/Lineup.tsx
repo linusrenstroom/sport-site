@@ -1,5 +1,3 @@
-import React from "react";
-
 type Player = {
   id?: string | number;
   name?: string;
@@ -25,7 +23,6 @@ export default function Lineup({ loading, error, lineup, groupedLineup }: Props)
   if (!lineup || lineup.length === 0)
     return <p>Ingen startelva tillgänglig.</p>;
 
-  // Om formation finns så grupperas laguppställningen
   if (groupedLineup) {
     return (
       <div className="flex flex-col items-center gap-6 bg-green-700 text-white rounded-2xl p-6">
@@ -51,7 +48,6 @@ export default function Lineup({ loading, error, lineup, groupedLineup }: Props)
     );
   }
 
-  //Om det inte finns formation i api så listas endast de som startade
   return (
     <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
       {lineup.map((p, i) => (

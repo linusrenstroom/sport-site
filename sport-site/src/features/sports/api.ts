@@ -1,14 +1,7 @@
 import { api } from "../../lib/fetcher";
-import type { Player } from "./types/players";
-import type { Team } from "./types/teams";
 import type { League } from "./types/leagues";
 import type { Sport } from "./types/sports";
-import type { EventItem } from "./types/event-item";
 
-/**
- * Hjälpfunktion som anropar rätt endpoint för spelare (poäng, mål, assist, osv.)
- * Används för att skapa DRY anrop för spelar statistik
- */
 function fetchLeaders(
   leagueId: string | number,
   type: "point" | "assist" | "scoring" | "booking" | "send-off",

@@ -163,9 +163,7 @@ export function useLatestLineup(
   }, [teamId, leagueId]);
 
   return { data, formation, loading, err };
-}// ============
-
-//Returnerar matchfakta och returnerar typen GameEvent
+}
 export function useGameEventById(eventId: string | number | null) {
   const [data, setData] = useState<GameEvent | null>(null);
   const [loading, setLoading] = useState(false);
@@ -184,11 +182,10 @@ export function useGameEventById(eventId: string | number | null) {
     (async () => {
       try {
         setLoading(true);
-        const res = await SportsApi.eventById(eventId); // 👈 samma API-anrop som i din gamla hook
+        const res = await SportsApi.eventById(eventId);
 
         if (!live) return;
 
-        // Ibland ligger data inuti "data" beroende på API: t.ex. { data: {...} }
         const payload: GameEvent =
           (res?.data as GameEvent) ?? (res as GameEvent);
 

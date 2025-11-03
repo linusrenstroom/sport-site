@@ -7,7 +7,7 @@ import {
 } from "../hooks/index";
 
 import SportMenu from "../components/menus/SportMenu";
-import CompactLeaguePicker from "../components/CompactLeaguePicker";
+import LeagueSelector from "../components/widgets/LeagueSelector";
 import TeamList from "../components/lists/TeamList";
 import EventList from "../components/lists/EventList";
 import PlayoffList from "../components/lists/PlayoffList";
@@ -119,7 +119,7 @@ export default function SportsPage() {
           }}
         />
 
-        <CompactLeaguePicker
+        <LeagueSelector
           items={leagues.data ?? []}
           loading={leagues.loading}
           error={leagues.err}

@@ -1,6 +1,5 @@
-// src/features/sports/components/GameStatistics.tsx
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-import type { GameEvent } from "../types/game-event";
+import type { GameEvent } from "../../types/game-event";
 
 type Props = {
     gameEvent: GameEvent | GameEvent[] | null;
@@ -24,8 +23,7 @@ export default function GameStatistics({
     const homeTeam = match.homeTeam;
     const awayTeam = match.visitingTeam;
 
-    // Bollinnehav för PieChart
-    const possession = stats.ballPossession || stats.ballPossession; // fallback
+    const possession = stats.ballPossession
     const possessionData = possession
         ? [
             { name: homeTeam.name, value: possession.homeTeam ?? 0 },
@@ -50,7 +48,6 @@ export default function GameStatistics({
                 Matchstatistik
             </h2>
 
-            {/* === Bollinnehav === */}
             {possessionData.length > 0 && (
                 <div className="flex flex-col items-center mb-8">
                     <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">
@@ -84,7 +81,6 @@ export default function GameStatistics({
                 </div>
             )}
 
-            {/* === Statistikjämförelse === */}
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-gray-700 dark:text-gray-300">
                     <thead>
@@ -119,7 +115,7 @@ export default function GameStatistics({
                                     key={row.key}
                                     className="border-b border-gray-100 dark:border-gray-800 text-center"
                                 >
-                                    {/* Hemmalag */}
+
                                     <td className="py-3 w-1/3">
                                         <div className="flex flex-col items-end pr-4">
                                             <span className="font-semibold">{home}</span>
@@ -136,7 +132,6 @@ export default function GameStatistics({
                                         {row.label}
                                     </td>
 
-                                    {/* Bortalag */}
                                     <td className="py-3 w-1/3">
                                         <div className="flex flex-col items-start pl-4">
                                             <span className="font-semibold">{away}</span>

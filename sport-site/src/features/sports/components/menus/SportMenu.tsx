@@ -49,9 +49,9 @@ export default function SportMenu({
               border border-transparent
               ${
                 active
-                  ? // 🔵 Aktiv sport (renare, utan underline)
+                  ? 
                     "text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 shadow-[0_0_10px_rgba(99,102,241,0.45)] dark:shadow-[0_0_12px_rgba(99,102,241,0.5)] scale-[1.04]"
-                  : // ⚪ Inaktiv sport
+                  :
                     "bg-white/70 text-gray-800 dark:bg-gray-800/70 dark:text-gray-200 hover:bg-gradient-to-r hover:from-gray-100 hover:to-gray-200 dark:hover:from-gray-700 dark:hover:to-gray-800 hover:shadow-md"
               }
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2

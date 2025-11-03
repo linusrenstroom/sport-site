@@ -48,7 +48,6 @@ export type GameEvent = {
     spectators?: number;
   };
 
-  //Info för händelse schema
   gameEvents?: {
     minute: number;
     type: string;
@@ -89,7 +88,6 @@ export type GameEvent = {
     };
   }[];
 
-  //Statistik för matchen
   statistics?: {
 
     ballPossession?: {

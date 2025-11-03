@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { League } from "../types/leagues";
-import { useLeagueFilters } from "../filters/useLeagueFilters";
-import type { GenderFilter } from "../types/genderFilter";
+import type { League } from "../../types/leagues";
+import { useLeagueFilters } from "../../filters/useLeagueFilters";
+import type { GenderFilter } from "../../types/genderFilter";
 
 type Props = {
   items: League[];
@@ -208,7 +208,6 @@ export default function CompactLeaguePicker({
           Ligor & säsonger
         </h3>
 
-        {/* Könsfilter-knappar */}
         <div
           className="inline-flex overflow-hidden rounded-full border border-gray-300 dark:border-gray-600 shadow-sm"
           role="group"
@@ -242,7 +241,6 @@ export default function CompactLeaguePicker({
         </div>
       </div>
 
-      {/* Selectfält */}
       <div className="flex flex-col gap-4 md:flex-row md:flex-wrap">
         <div className="flex-1 min-w-[220px]">
           <label htmlFor="liga" className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
@@ -302,7 +300,6 @@ export default function CompactLeaguePicker({
         )}
       </div>
 
-      {/* Snabbval */}
       {filteredItems.length > 1 && (
         <div className="mt-5">
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">

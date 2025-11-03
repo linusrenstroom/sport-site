@@ -1,8 +1,6 @@
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
-import { toLocalDateKey } from "../filters/toLocalDateFilter";
-
-
+import { toLocalDateKey } from "../../filters/toLocalDateFilter";
 
 type Props = {
   date: Date | null;
@@ -29,8 +27,8 @@ export default function MatchCalendar({
           showNeighboringMonth={false}
           next2Label={null}
           prev2Label={null}
-          minDate={minDate}  // 👈 används här
-          maxDate={maxDate}  // 👈 används här
+          minDate={minDate}
+          maxDate={maxDate} 
           view="month"
           minDetail="month"
           maxDetail="month"

@@ -1,6 +1,3 @@
-import React from "react";
-
-
 type SubTab =
   | "point"
   | "assist"
@@ -61,9 +58,6 @@ export default function TeamMenu({
         transition-all duration-300
       "
     >
-    
-
-      {/* 🧠 Laginfo */}
       <div className="flex items-center gap-4 mb-6">
         {teamInfo?.logoUrl && (
           <img
@@ -99,7 +93,6 @@ export default function TeamMenu({
         </div>
       </div>
 
-      {/* ⚽ Huvudflikar */}
       <div
         className="
           flex gap-2 mb-5 p-1 rounded-full
@@ -135,7 +128,6 @@ export default function TeamMenu({
         })}
       </div>
 
-      {/* 🧩 Underflikar */}
       <div className="flex flex-wrap gap-2">
         {(mainTab === "playerStats" ? statTabs : teamTabs).map((tab) => {
           const active = subTab === tab.value;

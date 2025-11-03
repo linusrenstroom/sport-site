@@ -7,7 +7,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <ThemeProvider>     {/* 👈 Lägg den här */}
+      <ThemeProvider>    
         <App />
       </ThemeProvider>
     </BrowserRouter>

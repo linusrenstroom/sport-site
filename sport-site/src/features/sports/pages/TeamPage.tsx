@@ -1,10 +1,10 @@
-import { Link, useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useEvents, useLatestLineup, usePlayers } from "../hooks/index";
 import PlayerList from "../components/lists/PlayerList";
-import Lineup from "../components/Lineup";
+import Lineup from "../components/widgets/Lineup";
 import EventList from "../components/lists/EventList";
-import TeamPointsChart from "../components/TeamPointChart";
+import TeamPointsChart from "../components/widgets/TeamPointChart";
 import TeamMenu from "../components/menus/TeamMenu";
 import {
   getEventsForTeam,
@@ -81,7 +81,6 @@ export default function TeamPage() {
   return (
     <div className="p-6">
 
-      {/* 🔙 Tillbaka-knapp */}
       <div className="flex justify-start mb-8">
         <button
           type="button"

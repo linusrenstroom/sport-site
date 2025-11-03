@@ -1,4 +1,4 @@
-import type { GameEvent } from "../types/game-event";
+import type { GameEvent } from "../../types/game-event";
 
 type Props = {
   gameEvent: GameEvent | GameEvent[] | null;
@@ -30,7 +30,6 @@ export default function GameResultPicture({
     gameEvents,
   } = match;
 
-  /** Emoji-mappning */
   const getEmoji = (type: string) => {
     switch (type.toUpperCase()) {
       case "GOAL":
@@ -57,9 +56,7 @@ export default function GameResultPicture({
         Matchfakta
       </h2>
 
-      {/* Matchhuvud */}
       <div className="flex items-center justify-between mb-8">
-        {/* Hemmalag */}
         <div className="flex flex-col items-center w-1/3">
           {homeTeam.logo && (
             <img
@@ -71,7 +68,6 @@ export default function GameResultPicture({
           <p className="font-semibold text-center">{homeTeam.name}</p>
         </div>
 
-        {/* Resultat */}
         <div className="flex flex-col items-center justify-center">
           <p className="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
             {homeTeamScore ?? "-"} – {visitingTeamScore ?? "-"}
@@ -88,7 +84,6 @@ export default function GameResultPicture({
           </p>
         </div>
 
-        {/* Bortalag */}
         <div className="flex flex-col items-center w-1/3">
           {visitingTeam.logo && (
             <img
@@ -101,7 +96,6 @@ export default function GameResultPicture({
         </div>
       </div>
 
-      {/* === Matchhändelser === */}
       {sortedEvents.length > 0 ? (
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
           <h3 className="text-lg font-semibold mb-4 text-center">
@@ -116,7 +110,6 @@ export default function GameResultPicture({
                 e.type?.toUpperCase() === "SUBSTITUTION" &&
                 (e.inPlayer || e.outPlayer);
 
-              // 👇 Visa endast resultat i mitten om det är ett mål
               const showScore = e.type?.toUpperCase() === "GOAL";
               const score = showScore
                 ? `${e.homeTeamScore ?? "-"}–${e.visitingTeamScore ?? "-"}`
@@ -127,7 +120,6 @@ export default function GameResultPicture({
                   key={idx}
                   className="grid grid-cols-3 items-center text-sm text-gray-700 dark:text-gray-300"
                 >
-                  {/* === HEMMALAG === */}
                   <div className="flex justify-start items-center gap-2">
                     {isHome && (
                       <>
@@ -159,12 +151,10 @@ export default function GameResultPicture({
                     )}
                   </div>
 
-                  {/* === STÄLLNING (visas bara vid mål) === */}
                   <div className="text-center text-gray-500 text-xs font-medium">
                     {showScore ? score : ""}
                   </div>
 
-                  {/* === BORTALAG === */}
                   <div className="flex justify-end items-center gap-2">
                     {!isHome && (
                       <>
