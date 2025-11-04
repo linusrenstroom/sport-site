@@ -191,11 +191,24 @@ export default function CompactLeaguePicker({
   if (error) return <p className="text-red-600">Fel: {error.message}</p>;
   if (!items.length) {
     return (
-      <section className="p-4 border border-gray-200 rounded-2xl bg-white shadow-sm dark:bg-gray-800 dark:border-gray-600">
-        <h3 className="text-lg font-semibold mb-2">Ligor och säsonger</h3>
-        <p className="text-sm text-gray-500">Välj först en sport för att se ligor.</p>
+      <section
+        className="
+      relative overflow-hidden p-5 rounded-2xl border
+      bg-white/80 dark:bg-[#0f121a]/90 backdrop-blur-xl
+      border-gray-200 dark:border-gray-700
+      shadow-lg dark:shadow-2xl
+      transition-all duration-300
+    "
+      >
+        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          Ligor och säsonger
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Välj först en sport för att se ligor.
+        </p>
       </section>
     );
+
   }
 
 
