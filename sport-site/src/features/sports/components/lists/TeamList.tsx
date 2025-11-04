@@ -61,14 +61,15 @@ export default function TeamList({
 
       <h3
         className="
-          text-xl font-bold mb-4 bg-gradient-to-r from-sky-500 to-indigo-500
-          bg-clip-text text-transparent tracking-tight
+          text-2xl mb-6 font-bold text-gray-900 dark:text-white
         "
       >
         Tabell
       </h3>
 
-      {disabled && <p className="opacity-70">Välj en liga.</p>}
+      {disabled && <div className="text-gray-600 dark:text-gray-400">
+        <p className="italic animate-pulse">Välj en liga</p>
+      </div>}
       {!disabled && loading && <p>Laddar…</p>}
       {!disabled && error && <p className="text-red-600">Fel: {error.message}</p>}
 

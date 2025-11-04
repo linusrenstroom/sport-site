@@ -24,19 +24,10 @@ export default function GameEventPage() {
 
   const selectedEventId = parseEventId(eventId);
   const matchFacts: singleDataHook<GameEvent> = useGameEventById(selectedEventId);
-  console.log("📊 Info från events:", matchFacts);
+
 
   return (
-
-    <section
-
-      className="
-        mx-auto max-w-6xl px-6 py-10
-        bg-white/70 dark:bg-[#0F172A]/70
-        backdrop-blur-xl border border-gray-200 dark:border-gray-800
-        shadow-lg rounded-3xl transition-all duration-300
-      "
-    >
+    <div>
       <div className="flex justify-start mb-8">
         <button
           type="button"
@@ -52,50 +43,61 @@ export default function GameEventPage() {
           ← Tillbaka
         </button>
       </div>
-      <div
+      <section
+
         className="
+        mx-auto max-w-6xl px-6 py-10
+        bg-white/70 dark:bg-[#0F172A]/70
+        backdrop-blur-xl border border-gray-200 dark:border-gray-800
+        shadow-lg rounded-3xl transition-all duration-300
+      "
+      >
+
+        <div
+          className="
           mb-8 pb-4 border-b border-gray-200 dark:border-gray-700
           flex flex-col sm:flex-row sm:items-center sm:justify-between
         "
-      >
-        <h1
-          className="
+        >
+          <h1
+            className="
             text-3xl sm:text-4xl font-extrabold tracking-tight
             bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500
             bg-clip-text text-transparent
             mb-4 sm:mb-0
           "
-        >
-          Matchfakta
-        </h1>
+          >
+            Matchfakta
+          </h1>
 
-        <GameEventMenu activeTab={activeTab} onTabChange={setActiveTab} />
-      </div>
+          <GameEventMenu activeTab={activeTab} onTabChange={setActiveTab} />
+        </div>
 
-      <div
-        className="
+        <div
+          className="
           rounded-2xl p-6 sm:p-8
           bg-gray-50/70 dark:bg-gray-900/60
           border border-gray-200 dark:border-gray-800
           shadow-inner transition-all duration-300
         "
-      >
-        {activeTab === "events" && (
-          <GameResultPicture
-            gameEvent={matchFacts.data}
-            loading={matchFacts.loading}
-            error={matchFacts.err}
-          />
-        )}
+        >
+          {activeTab === "events" && (
+            <GameResultPicture
+              gameEvent={matchFacts.data}
+              loading={matchFacts.loading}
+              error={matchFacts.err}
+            />
+          )}
 
-        {activeTab === "stats" && (
-          <GameStatistics
-            gameEvent={matchFacts.data}
-            loading={matchFacts.loading}
-            error={matchFacts.err}
-          />
-        )}
-      </div>
-    </section>
+          {activeTab === "stats" && (
+            <GameStatistics
+              gameEvent={matchFacts.data}
+              loading={matchFacts.loading}
+              error={matchFacts.err}
+            />
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

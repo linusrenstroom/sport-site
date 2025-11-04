@@ -202,7 +202,11 @@ export default function CompactLeaguePicker({
   const showToggleButton = filteredItems.length > maxVisible;
 
   return (
-    <section className="p-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg transition">
+    <section className="relative overflow-hidden p-5 rounded-2xl border
+        bg-white/80 dark:bg-[#0f121a]/90 backdrop-blur-xl
+        border-gray-200 dark:border-gray-700
+        shadow-[0_8px_24px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.6)]
+        transition-all duration-300">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
           Ligor & säsonger
@@ -217,10 +221,9 @@ export default function CompactLeaguePicker({
             type="button"
             onClick={() => onChangeGender("women")}
             className={`px-5 py-1.5 font-semibold text-sm transition-all duration-200
-              ${
-                gender === "women"
-                  ? "bg-gradient-to-r from-pink-500 to-rose-500 text-white"
-                  : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-pink-50 dark:hover:bg-gray-700"
+              ${gender === "women"
+                ? "bg-gradient-to-r from-pink-500 to-rose-500 text-white"
+                : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-pink-50 dark:hover:bg-gray-700"
               }`}
           >
             Dam
@@ -230,10 +233,9 @@ export default function CompactLeaguePicker({
             type="button"
             onClick={() => onChangeGender("men")}
             className={`px-5 py-1.5 font-semibold text-sm border-l border-gray-300 dark:border-gray-600 transition-all duration-200
-              ${
-                gender === "men"
-                  ? "bg-gradient-to-r from-sky-500 to-indigo-500 text-white"
-                  : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700"
+              ${gender === "men"
+                ? "bg-gradient-to-r from-sky-500 to-indigo-500 text-white"
+                : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700"
               }`}
           >
             Herr

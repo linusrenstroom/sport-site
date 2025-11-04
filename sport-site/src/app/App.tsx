@@ -11,8 +11,11 @@ import NonExistingPage from "../features/sports/pages/NonExistingPage";
 
 export default function App() {
   return (
+
     <div className="min-h-screen transition-colors duration-300 bg-gray-50 dark:bg-gray-900">
+      
       <Header />
+      
       <main className="pt-20 px-4 sm:px-6 lg:px-8">
         <Routes>
           <Route path="/" element={<SportsPage />} />
@@ -21,21 +24,20 @@ export default function App() {
             path="/leagues/:leagueId/schedule"
             element={<LeagueSchedulePage />}
           />
-          <Route path="/sports/:leagueId" element={<SportsPage/>}/>
+          <Route path="/sports/:leagueId" element={<SportsPage />} />
           <Route path="events/:eventId/matchfacts"
-          element={<GameEventPage />}
+            element={<GameEventPage />}
           />
-          <Route path="sports"
-          element={<SportsPage />}/>
-          <Route path="*" element= {<NonExistingPage/>} />
+
+          <Route path="*" element={<NonExistingPage />} />
 
           <Route path="Contact"
-          element={<ContactPage/>}/>
-          
+            element={<ContactPage />} />
+
         </Routes>
       </main>
 
-      <Footer/>
+      <Footer />
     </div>
   );
 }

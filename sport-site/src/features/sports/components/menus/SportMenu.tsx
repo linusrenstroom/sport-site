@@ -31,7 +31,7 @@ export default function SportMenu({
 
   return (
     <nav
-      className="flex flex-wrap gap-3 justify-center md:justify-start"
+      className="w-full flex flex-wrap gap-3 justify-center md:justify-start"
       aria-label="Sportmeny"
     >
       {items.map((sport) => {

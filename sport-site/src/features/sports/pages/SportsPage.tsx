@@ -57,7 +57,7 @@ export default function SportsPage() {
           showPlayoffs: parsed.showPlayoffs ?? false,
         };
       }
-    } catch {}
+    } catch { }
 
     return {
       selectedSportId: loc.state?.sportId ?? null,
@@ -91,7 +91,7 @@ export default function SportsPage() {
     };
     try {
       sessionStorage.setItem(PAGE_STATE_KEY, JSON.stringify(toSave));
-    } catch {}
+    } catch { }
   }, [selectedSportId, selectedLeagueId, gender, showPlayoffs]);
 
   const past3 = useMemo(
@@ -103,10 +103,10 @@ export default function SportsPage() {
     () => (selectedLeagueId ? groupPlayoffEvents(events.data ?? []) : []),
     [events.data, selectedLeagueId]
   );
-
   return (
-    <main className="pt-24 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 items-start">
-      <div className="flex flex-col gap-4">
+    <main className="pt-24 p-4 flex flex-col gap-6">
+      {/* SportMenu – täcker hela bredden */}
+      <div className="w-full">
         <SportMenu
           items={sports.data ?? []}
           loading={sports.loading}
@@ -118,57 +118,65 @@ export default function SportsPage() {
             setShowPlayoffs(false);
           }}
         />
-
-        <LeagueSelector
-          items={leagues.data ?? []}
-          loading={leagues.loading}
-          error={leagues.err}
-          selectedLeagueIdIn={selectedLeagueId ?? null}
-          onSelect={(id) => setSelectedLeagueId(id)}
-          showPlayoffs={showPlayoffs}
-          onTogglePlayoffs={(val) => {
-            setShowPlayoffs(val);
-            const validLeagueIds = (leagues.data ?? []).map((l) => l.id);
-            setSelectedLeagueId((prev) =>
-              prev && validLeagueIds.includes(prev) ? prev : null
-            );
-          }}
-          gender={gender}
-          onChangeGender={(g) => {
-            setGender(g);
-            setSelectedLeagueId(null);
-          }}
-        />
-
-        <EventList
-          items={selectedLeagueId ? past3 : []}
-          loading={events.loading}
-          error={events.err}
-          disabled={!selectedLeagueId}
-          leagueId={selectedLeagueId ?? undefined}
-        />
       </div>
 
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
-        {showPlayoffs ? (
-          <PlayoffList
-            groupedItems={selectedLeagueId ? groupedEvents : []}
+      {/* Resten i en flexrad */}
+      <div className="flex flex-col md:flex-row gap-4 items-start w-full">
+        {/* Vänstra sidan */}
+        <div className="flex-1 flex flex-col gap-4">
+          <LeagueSelector
+            items={leagues.data ?? []}
+            loading={leagues.loading}
+            error={leagues.err}
+            selectedLeagueIdIn={selectedLeagueId ?? null}
+            onSelect={(id) => setSelectedLeagueId(id)}
+            showPlayoffs={showPlayoffs}
+            onTogglePlayoffs={(val) => {
+              setShowPlayoffs(val);
+              const validLeagueIds = (leagues.data ?? []).map((l) => l.id);
+              setSelectedLeagueId((prev) =>
+                prev && validLeagueIds.includes(prev) ? prev : null
+              );
+            }}
+            gender={gender}
+            onChangeGender={(g) => {
+              setGender(g);
+              setSelectedLeagueId(null);
+            }}
+          />
+
+          <EventList
+            items={selectedLeagueId ? past3 : []}
             loading={events.loading}
             error={events.err}
-            leagueId={selectedLeagueId ?? undefined}
-            disabled={events.loading}
-          />
-        ) : (
-          <TeamList
-            items={selectedLeagueId ? teams.data ?? [] : []}
-            loading={teams.loading}
-            error={teams.err}
             disabled={!selectedLeagueId}
             leagueId={selectedLeagueId ?? undefined}
-            sportId={selectedSportId ?? undefined}
           />
-        )}
+        </div>
+
+        {/* Högra sidan */}
+        <div className="flex-1 flex flex-col gap-4">
+          {showPlayoffs ? (
+            <PlayoffList
+              groupedItems={selectedLeagueId ? groupedEvents : []}
+              loading={events.loading}
+              error={events.err}
+              leagueId={selectedLeagueId ?? undefined}
+              disabled={events.loading}
+            />
+          ) : (
+            <TeamList
+              items={selectedLeagueId ? teams.data ?? [] : []}
+              loading={teams.loading}
+              error={teams.err}
+              disabled={!selectedLeagueId}
+              leagueId={selectedLeagueId ?? undefined}
+              sportId={selectedSportId ?? undefined}
+            />
+          )}
+        </div>
       </div>
     </main>
   );
+
 }

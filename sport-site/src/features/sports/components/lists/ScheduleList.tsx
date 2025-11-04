@@ -30,35 +30,48 @@ export default function ScheduleList({
   if (!items.length) return <p>Inga matcher att visa.</p>;
 
   return (
-    <section className="mx-auto w-full max-w-5xl p-4 mt-4">
-      <h3 className="text-lg font-semibold mb-3">
+    <section
+      className="
+      relative overflow-hidden p-5 rounded-2xl border
+      bg-white/80 dark:bg-[#0f121a]/90 backdrop-blur-xl
+      border-gray-200 dark:border-gray-700
+      shadow-[0_8px_24px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.6)]
+      transition-all duration-300
+      mx-auto w-full max-w-5xl mt-4
+    "
+    >
+      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
         Matchschema{" "}
         {leagueName ? (
-          <span className="font-normal text-gray-600">· {leagueName}</span>
+          <span className="font-normal text-gray-600 dark:text-gray-400">
+            · {leagueName}
+          </span>
         ) : leagueId != null ? (
-          <span className="font-normal text-gray-600">
+          <span className="font-normal text-gray-600 dark:text-gray-400">
             · liga {String(leagueId)}
           </span>
         ) : null}
       </h3>
 
       {date && (
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
           Datum: {date.toLocaleDateString("sv-SE")}
         </p>
       )}
 
-      <p className="text-sm text-gray-500 mb-2">Antal matcher: {items.length}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+        Antal matcher: {items.length}
+      </p>
 
-      <ul className="space-y-3">
+      <ul className="flex flex-col gap-3">
         {items.map((ev) => {
           const isFinished = ev.status === "FINISHED";
           const isOngoing = ev.status === "ONGOING";
           const statusColor = isFinished
-            ? "text-green-600"
+            ? "text-green-600 dark:text-green-400"
             : isOngoing
-            ? "text-amber-600"
-            : "text-gray-500";
+              ? "text-amber-600 dark:text-amber-400"
+              : "text-gray-500 dark:text-gray-400";
 
           return (
             <li
@@ -73,22 +86,31 @@ export default function ScheduleList({
                   },
                 })
               }
-              className="border rounded-xl p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer hover:bg-gray-50 active:scale-[0.99]"
+              className="
+              group border rounded-xl p-4
+              bg-white/70 dark:bg-gray-800/70 backdrop-blur-md
+              border-gray-200 dark:border-gray-700
+              shadow-sm hover:shadow-md
+              hover:border-indigo-400 dark:hover:border-indigo-500
+              transition-all duration-300
+              cursor-pointer active:scale-[0.99]
+            "
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
                   {formatEventDate(ev.startDate)}
                 </span>
                 <span className={`text-xs font-medium ${statusColor}`}>
                   {isFinished
                     ? "Slut"
                     : isOngoing
-                    ? "Pågår"
-                    : "Kommande"}
+                      ? "Pågår"
+                      : "Kommande"}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
+                {/* Hemmalag */}
                 <div className="flex items-center gap-2 w-1/3 justify-end text-right">
                   {ev.homeTeam?.logos?.small && (
                     <img
@@ -97,23 +119,29 @@ export default function ScheduleList({
                       className="h-6 w-6 object-contain"
                     />
                   )}
-                  <span className="font-medium truncate">
+                  <span className="font-medium truncate text-gray-800 dark:text-gray-100">
                     {ev.homeTeam?.name ?? "—"}
                   </span>
                 </div>
 
+                {/* Resultat */}
                 <div className="w-1/3 text-center">
                   {isFinished ? (
-                    <span className="font-bold text-lg">
+                    <span
+                      className="
+                      font-bold text-lg text-gray-900 dark:text-white
+                    "
+                    >
                       {ev.homeTeamScore ?? "-"}–{ev.visitingTeamScore ?? "-"}
                     </span>
                   ) : (
-                    <span className="text-gray-400">vs</span>
+                    <span className="text-gray-400 dark:text-gray-500">vs</span>
                   )}
                 </div>
 
+                {/* Bortalag */}
                 <div className="flex items-center gap-2 w-1/3 justify-start text-left">
-                  <span className="font-medium truncate">
+                  <span className="font-medium truncate text-gray-800 dark:text-gray-100">
                     {ev.visitingTeam?.name ?? "—"}
                   </span>
                   {ev.visitingTeam?.logos?.small && (
@@ -131,4 +159,5 @@ export default function ScheduleList({
       </ul>
     </section>
   );
+
 }

@@ -45,7 +45,7 @@ export default function ContactPage() {
     >
       <div className="flex justify-start mb-8">
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate(-1)}
           className="
             inline-flex items-center gap-2 px-4 py-2
             rounded-xl text-sm font-semibold text-white

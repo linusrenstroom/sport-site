@@ -20,8 +20,12 @@ export default function PlayoffList({
   if (disabled) return null;
 
   return (
-    <section className="mx-auto w-full max-w-5xl p-6 bg-white dark:bg-gray-900 rounded-xl shadow border border-gray-200 dark:border-gray-700">
-    
+    <section className="relative overflow-hidden p-5 rounded-2xl border
+        bg-white/80 dark:bg-[#0f121a]/90 backdrop-blur-xl
+        border-gray-200 dark:border-gray-700
+        shadow-[0_8px_24px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.6)]
+        transition-all duration-300">
+
       <h3 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">
         Slutspel / Kval{" "}
         {league && (
@@ -31,7 +35,7 @@ export default function PlayoffList({
         )}
       </h3>
 
-      
+
       {loading && (
         <p className="text-gray-500 italic animate-pulse">
           Laddar slutspel...
@@ -82,7 +86,7 @@ export default function PlayoffList({
                       key={ev.id}
                       className="flex items-center justify-between px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
-                     
+
                       <div className="flex items-center gap-2 w-1/3">
                         {ev.homeTeam?.logos?.small && (
                           <img
@@ -96,7 +100,7 @@ export default function PlayoffList({
                         </span>
                       </div>
 
-                      
+
 
                       <div className="flex flex-col items-center justify-center text-center w-1/3">
                         <span className="text-xs text-gray-500 dark:text-gray-400">
@@ -113,7 +117,7 @@ export default function PlayoffList({
                         )}
                       </div>
 
-                      
+
 
                       <div className="flex items-center justify-end gap-2 w-1/3">
                         <span className="font-medium text-gray-900 dark:text-gray-100 truncate text-right">
@@ -130,15 +134,15 @@ export default function PlayoffList({
                     </div>
                   ))}
                 </div>
-                
-                {winner ?  (
+
+                {winner ? (
                   <div className="text-right mt-2 text-sm font-semibold text-green-600 dark:text-green-400">
                     🏆 Vidare: {winner}
                   </div>
-                ) :(
-                <div className="text-right mt-2 text-sm text-gray-500 dark:text-gray-400">
-                  Ej avgjord
-                </div>)}
+                ) : (
+                  <div className="text-right mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Ej avgjord
+                  </div>)}
               </div>
             );
           })}
